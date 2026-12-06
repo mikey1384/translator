@@ -155,7 +155,7 @@
   ],
   "overrides": {
     "adm-zip": "^0.6.1",
-    "cross-spawn": "^8.0.0",
+    "cross-spawn": "^7.1.2",
     "tmp": "^0.2.7",
     "basic-ftp": "^5.3.1",
     "fast-uri": "^3.1.9",
