@@ -23,6 +23,10 @@ import {
   type FreePreviewPlan,
   type VideoCost,
 } from './freePreview';
+import {
+  resolveNextFreePreviewStatus,
+  shouldEmitFreePreviewReady,
+} from './freePreviewState';
 import { translateMissingUntranslated } from './translateMissing';
 import { persistMountedTranslation } from '../containers/GenerateSubtitles/utils/subtitleGeneration';
 import { registerStage5CreditRefreshOperation } from './creditRefreshOperations';
@@ -105,14 +109,29 @@ export function currentVideoCost(
 }
 
 export function recordFreePreview(
-  item: Omit<FreePreview, 'updatedAt' | 'key'>
+  item: Omit<FreePreview, 'updatedAt' | 'key'>,
+  options?: { silent?: boolean }
 ): void {
   const key = currentFreePreviewKey();
   if (!key) return;
-  useFreePreviewStore.getState().save({ ...item, key });
-  void SystemIPC.trackPurchaseEvent('free_preview_ready', {
-    placement: 'free-preview-offer',
-  }).catch(() => {});
+  const store = useFreePreviewStore.getState();
+  const previousStatus = store.items[key]?.status ?? null;
+  const status = resolveNextFreePreviewStatus({
+    nextStatus: item.status,
+    previousStatus,
+  });
+  store.save({ ...item, key, status });
+  if (
+    shouldEmitFreePreviewReady({
+      nextStatus: status,
+      previousStatus,
+      silent: options?.silent,
+    })
+  ) {
+    void SystemIPC.trackPurchaseEvent('free_preview_ready', {
+      placement: 'free-preview-offer',
+    }).catch(() => {});
+  }
 }
 
 export function clearFreePreviewForCurrentVideo(): void {

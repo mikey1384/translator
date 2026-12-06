@@ -32,6 +32,10 @@ import {
   handleWindowFileDrop,
 } from '../../utils/mediaDrop';
 import { isLocalRecentItem, mergeHomeRecentItems } from './home-recent';
+import {
+  BOOKMARKLET_GUIDE_URL,
+  BOOKMARKLET_HREF,
+} from '../../utils/bookmarklet';
 
 const page = css`
   width: 100%;
@@ -340,6 +344,7 @@ export default function HomeStage() {
   const [dragging, setDragging] = useState(false);
   const [dropError, setDropError] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
+  const [bookmarkletCopied, setBookmarkletCopied] = useState(false);
   const [findQuery, setFindQuery] = useState('');
   const [recentLanguages, setRecentLanguages] = useState(
     readRecentTargetLanguages
@@ -550,6 +555,22 @@ export default function HomeStage() {
     ui.setGeneratePanelOpen(true);
   };
 
+  const openBookmarkletGuide = () => {
+    logButton('home_add_browser_button');
+    void window.appShell.openExternal(BOOKMARKLET_GUIDE_URL);
+  };
+
+  const copyBookmarklet = async () => {
+    logButton('home_copy_bookmarklet');
+    try {
+      await navigator.clipboard.writeText(BOOKMARKLET_HREF);
+      setBookmarkletCopied(true);
+      window.setTimeout(() => setBookmarkletCopied(false), 2500);
+    } catch {
+      void window.appShell.openExternal(BOOKMARKLET_GUIDE_URL);
+    }
+  };
+
   return (
     <div className={page}>
       <h1 className={headline}>
@@ -748,6 +769,26 @@ export default function HomeStage() {
         >
           {t('home.burnSubtitles', 'Burn subtitles into a video')}
         </button>
+        {recentItems.length >= 1 ? (
+          <>
+            <button
+              type="button"
+              className={textLink}
+              onClick={openBookmarkletGuide}
+            >
+              {t('home.addBrowserButton', 'Add 1-click browser button →')}
+            </button>
+            <button
+              type="button"
+              className={textLink}
+              onClick={() => void copyBookmarklet()}
+            >
+              {bookmarkletCopied
+                ? t('home.bookmarkletCopied', 'Bookmarklet copied')
+                : t('home.copyBookmarklet', 'Copy bookmarklet')}
+            </button>
+          </>
+        ) : null}
       </div>
 
       <form

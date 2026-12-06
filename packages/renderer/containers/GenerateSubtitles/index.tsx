@@ -1747,15 +1747,19 @@ export default function GenerateSubtitles() {
         return false;
       }
 
-      // Record the paid audio coverage before translating. A translation
-      // failure must still offer a resume that reuses this transcript.
+      // Persist the paid audio coverage quietly before translating for crash
+      // recovery, without surfacing the offer card or emitting free_preview_ready
+      // while translation is still running.
       if (previewEndSec && durationSecs) {
-        recordFreePreview({
-          durationSecs,
-          coveredSecs: previewEndSec,
-          language: requestedLanguage,
-          status: 'offer',
-        });
+        recordFreePreview(
+          {
+            durationSecs,
+            coveredSecs: previewEndSec,
+            language: requestedLanguage,
+            status: 'translating',
+          },
+          { silent: true }
+        );
       }
 
       transitionStepTwoWorkflowToHandoff({
@@ -1772,6 +1776,17 @@ export default function GenerateSubtitles() {
       }
 
       if (!finalSegments || !hasUsableTranscriptSegments(finalSegments)) {
+        if (previewEndSec && durationSecs) {
+          recordFreePreview(
+            {
+              durationSecs,
+              coveredSecs: previewEndSec,
+              language: requestedLanguage,
+              status: 'failed',
+            },
+            { silent: true }
+          );
+        }
         useUrlStore
           .getState()
           .setValidationError(
@@ -1794,19 +1809,47 @@ export default function GenerateSubtitles() {
       });
       setTargetLanguage(requestedLanguage);
 
-      const translationResult = await executeSrtTranslation({
-        segments: finalSegments,
-        targetLanguage: requestedLanguage,
-        operationId: translationOperationId,
-        analyticsTrigger,
-      });
-      if (translationResult?.success && previewEndSec && durationSecs) {
-        recordFreePreview({
-          durationSecs,
-          coveredSecs: previewEndSec,
-          language: requestedLanguage,
-          status: 'offer',
+      let translationResult: Awaited<ReturnType<typeof executeSrtTranslation>>;
+      try {
+        translationResult = await executeSrtTranslation({
+          segments: finalSegments,
+          targetLanguage: requestedLanguage,
+          operationId: translationOperationId,
+          analyticsTrigger,
         });
+      } catch (translationError) {
+        if (previewEndSec && durationSecs) {
+          recordFreePreview(
+            {
+              durationSecs,
+              coveredSecs: previewEndSec,
+              language: requestedLanguage,
+              status: 'failed',
+            },
+            { silent: true }
+          );
+        }
+        throw translationError;
+      }
+      if (previewEndSec && durationSecs) {
+        if (translationResult?.success) {
+          recordFreePreview({
+            durationSecs,
+            coveredSecs: previewEndSec,
+            language: requestedLanguage,
+            status: 'offer',
+          });
+        } else {
+          recordFreePreview(
+            {
+              durationSecs,
+              coveredSecs: previewEndSec,
+              language: requestedLanguage,
+              status: 'failed',
+            },
+            { silent: true }
+          );
+        }
       }
       return Boolean(translationResult?.success);
     } finally {

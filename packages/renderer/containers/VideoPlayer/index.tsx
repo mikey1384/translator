@@ -13,6 +13,7 @@ import GapList from './GapList';
 import NativeVideoPlayer from './NativeVideoPlayer';
 import SpeedMenu from './SpeedMenu';
 import CaptionsMenu from './CaptionsMenu';
+import VideoPlayerPreviewNudge from '../../components/workspace/VideoPlayerPreviewNudge';
 import { Captions } from 'lucide-react';
 import VolumeControl from './VolumeControl';
 import { applyPlayerVolume, usePlayerVolume } from './player-volume';
@@ -512,7 +513,11 @@ export default function VideoPlayer({
           onDoubleClick={e => {
             // Double-click the picture (not a control) for full screen.
             const target = e.target as Element | null;
-            if (target?.closest('button, input, [role="menu"], .captions-menu'))
+            if (
+              target?.closest(
+                'button, input, [role="menu"], .captions-menu, [data-preview-nudge]'
+              )
+            )
               return;
             toggleFullscreen();
           }}
@@ -529,6 +534,11 @@ export default function VideoPlayer({
             videoWidth={videoWidthMeta}
             displayHeight={videoDisplayHeightMeta}
             displayWidth={videoDisplayWidthMeta}
+          />
+
+          <VideoPlayerPreviewNudge
+            currentTime={currentTime}
+            isFullScreen={isFullScreen}
           />
 
           <div

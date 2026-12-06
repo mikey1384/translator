@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { css } from '@emotion/css';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -25,6 +25,7 @@ import {
   freePreviewPlanningCredits,
   resumeFreePreview,
 } from '../../utils/freePreviewRun';
+import { shouldTrackFreePreviewCheckoutShown } from '../../utils/freePreviewState';
 import * as SystemIPC from '../../ipc/system';
 import { logButton } from '../../utils/logger';
 import { colors, fonts } from '../../styles';
@@ -160,7 +161,7 @@ const reasonChip = css`
 /** How long the "What held you back?" question waits for a tap. */
 const REASON_ASK_MS = 30_000;
 
-type DismissReason = {
+export type DismissReason = {
   event: FreePreviewDismissReasonEvent;
   label: (t: TFunction) => string;
 };
@@ -174,7 +175,7 @@ const REASON_TRYING: DismissReason = {
   label: t => t('freePreview.reasonTrying', 'Just trying it out'),
 };
 /** After watching a preview. */
-const REASONS_AFTER_PREVIEW: DismissReason[] = [
+export const REASONS_AFTER_PREVIEW: DismissReason[] = [
   REASON_PRICE,
   {
     event: 'free_preview_dismiss_quality',
@@ -196,7 +197,7 @@ const REASONS_WITHOUT_PREVIEW: DismissReason[] = [
   REASON_TRYING,
 ];
 
-function formatClock(seconds: number): string {
+export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
@@ -234,7 +235,11 @@ export function useActiveFreePreview(): FreePreview | null {
 /** True while the offer card carries the screen's one yellow action. */
 export function useFreePreviewOfferShowing(): boolean {
   const preview = useActiveFreePreview();
-  return Boolean(preview && preview.status !== 'dismissed');
+  return Boolean(
+    preview &&
+    preview.status !== 'dismissed' &&
+    preview.status !== 'translating'
+  );
 }
 
 export default function FreePreviewOffer() {
@@ -252,14 +257,23 @@ export default function FreePreviewOffer() {
   const checkPaymentNow = useCreditStore(s => s.checkPaymentNow);
   const quality = useUIStore(s => s.qualityTranslation);
   const setStatus = useFreePreviewStore(s => s.setStatus);
+  const askingKey = useFreePreviewStore(s => s.dismissReasonPromptKey);
+  const requestDismissReasonPrompt = useFreePreviewStore(
+    s => s.requestDismissReasonPrompt
+  );
+  const clearDismissReasonPrompt = useFreePreviewStore(
+    s => s.clearDismissReasonPrompt
+  );
   // The preview whose "Not now" was just tapped: one optional question,
   // gone after a tap, after a while, or with the video.
-  const [askingKey, setAskingKey] = useState<string | null>(null);
   useEffect(() => {
     if (!askingKey) return;
-    const timer = setTimeout(() => setAskingKey(null), REASON_ASK_MS);
+    const timer = setTimeout(
+      () => clearDismissReasonPrompt(askingKey),
+      REASON_ASK_MS
+    );
     return () => clearTimeout(timer);
-  }, [askingKey]);
+  }, [askingKey, clearDismissReasonPrompt]);
 
   const remainingSecs = preview
     ? Math.max(0, preview.durationSecs - preview.coveredSecs)
@@ -283,6 +297,7 @@ export default function FreePreviewOffer() {
     packId: pack.id,
     quantity,
     placement: 'free-preview-offer',
+    trackShown: shouldTrackFreePreviewCheckoutShown(preview, canFinishNow),
     onCheckoutCreated: () => {
       if (preview) setStatus(preview.key, 'checkout');
     },
@@ -309,7 +324,7 @@ export default function FreePreviewOffer() {
     wasWaiting.current = waiting;
   }, [checkoutPending, checkoutUnresolved, preview, canFinishNow, setStatus]);
 
-  if (!preview) return null;
+  if (!preview || preview.status === 'translating') return null;
 
   const { covered, total, remaining } = previewMinuteSplit(preview);
   const price = formatUsd(priceUsd, locale);
@@ -339,12 +354,12 @@ export default function FreePreviewOffer() {
     }).catch(() => {});
     // Only a declined purchase has a reason worth asking about.
     if (!canFinishNow && preview.status !== 'failed') {
-      setAskingKey(preview.key);
+      requestDismissReasonPrompt(preview.key);
     }
   };
   const answer = (reason: DismissReason) => {
     logButton('free_preview_dismiss_reason', { reason: reason.event });
-    setAskingKey(null);
+    clearDismissReasonPrompt(preview.key);
     void SystemIPC.trackHandoffEvent(reason.event).catch(() => {});
   };
 

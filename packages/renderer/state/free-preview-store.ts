@@ -4,13 +4,15 @@ import { createWithEqualityFn } from 'zustand/traditional';
  * A video subtitled only as far as the balance reached. Kept per source so
  * the offer survives a restart and the library can say "Preview · 4 of 28".
  *
+ * - translating: preview transcribed; translating quietly before showing the offer
  * - offer: preview ready (or nothing covered), waiting for the user
  * - dismissed: "Not now"; the offer shrinks to a quiet line
  * - checkout: Stripe opened in the browser
  * - resuming: paid; transcribing and translating the rest
- * - failed: resume stopped; the offer comes back with a retry
+ * - failed: resume or preview translation stopped; the offer comes back with a retry
  */
 export type FreePreviewStatus =
+  | 'translating'
   | 'offer'
   | 'dismissed'
   | 'checkout'
@@ -48,7 +50,8 @@ function read(): Record<string, FreePreview> {
         typeof value.coveredSecs === 'number' &&
         typeof value.language === 'string'
       ) {
-        // A resume or checkout cut short by a restart is an open offer again.
+        // A preview translation, resume, or checkout cut short by a restart is
+        // an open offer again.
         const status: FreePreviewStatus =
           value.status === 'dismissed' ? 'dismissed' : 'offer';
         out[key] = { ...value, key, status };
@@ -76,18 +79,23 @@ function write(items: Record<string, FreePreview>) {
 
 interface FreePreviewState {
   items: Record<string, FreePreview>;
+  /** In-memory only: preview key currently showing "What held you back?" chips. */
+  dismissReasonPromptKey: string | null;
   save: (item: Omit<FreePreview, 'updatedAt'>) => void;
   setStatus: (
     key: string,
     status: FreePreviewStatus,
     failure?: FreePreviewFailure
   ) => void;
+  requestDismissReasonPrompt: (key: string) => void;
+  clearDismissReasonPrompt: (key?: string) => void;
   clear: (key: string) => void;
 }
 
 export const useFreePreviewStore = createWithEqualityFn<FreePreviewState>()(
   set => ({
     items: read(),
+    dismissReasonPromptKey: null,
     save: item =>
       set(state => {
         const items = {
@@ -111,8 +119,21 @@ export const useFreePreviewStore = createWithEqualityFn<FreePreviewState>()(
           },
         };
         write(items);
-        return { items };
+        return {
+          items,
+          dismissReasonPromptKey:
+            status !== 'dismissed' && state.dismissReasonPromptKey === key
+              ? null
+              : state.dismissReasonPromptKey,
+        };
       }),
+    requestDismissReasonPrompt: key => set({ dismissReasonPromptKey: key }),
+    clearDismissReasonPrompt: key =>
+      set(state =>
+        !key || state.dismissReasonPromptKey === key
+          ? { dismissReasonPromptKey: null }
+          : state
+      ),
     clear: key =>
       set(state => {
         const items = { ...state.items };
@@ -129,7 +150,13 @@ export const useFreePreviewStore = createWithEqualityFn<FreePreviewState>()(
         } catch {
           write(items);
         }
-        return { items };
+        return {
+          items,
+          dismissReasonPromptKey:
+            state.dismissReasonPromptKey === key
+              ? null
+              : state.dismissReasonPromptKey,
+        };
       }),
   })
 );
