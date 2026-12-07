@@ -1142,7 +1142,19 @@ function ensureConnected() {
     for (let attempt = 1; attempt <= maxRetries; attempt += 1) {
       // Re-resolve discovery on every attempt. Translator may have started or
       // published its exact userData-cased endpoint after an earlier attempt.
-      const discoveries = getSocketDiscoveries();
+      const allDiscoveries = getSocketDiscoveries();
+      const authenticatedDiscoveries = allDiscoveries.filter(
+        discovery =>
+          discovery.protocolVersion === PACKAGED_AGENT_PROTOCOL_VERSION &&
+          typeof discovery.instanceToken === 'string'
+      );
+      // When an authenticated v4 discovery file is present, never fall through
+      // to unauthenticated path fallbacks that always reject synchronously and
+      // overwrite the real connection or handshake error.
+      const discoveries =
+        authenticatedDiscoveries.length > 0
+          ? authenticatedDiscoveries
+          : allDiscoveries;
       for (const discovery of discoveries) {
         try {
           await connectTranslatorSocket(discovery);

@@ -1254,3 +1254,102 @@ test(
     assert.equal(stdout.trim(), await fs.realpath(helper));
   }
 );
+
+test(
+  'packaged MCP preserves authenticated handshake errors instead of masking them with fallback discovery errors',
+  { skip: process.platform === 'win32' },
+  async t => {
+    const fixtureRoot = await fs.mkdtemp(path.join('/tmp', 'tmcp-err-'));
+    const appDataRoot =
+      process.platform === 'darwin'
+        ? path.join(fixtureRoot, 'Library', 'Application Support')
+        : path.join(fixtureRoot, '.config');
+    const agentDirectory = path.join(appDataRoot, 'translator', 'agent');
+    const socketPath = path.join(agentDirectory, 'translator-agent.sock');
+    await fs.mkdir(agentDirectory, { recursive: true });
+    await publishFixtureDiscovery(agentDirectory, socketPath);
+
+    let handshakeAttempts = 0;
+    const server = net.createServer(candidate => {
+      const decoder = new Utf8LineDecoder();
+      candidate.on('error', () => {});
+      candidate.on('data', data => {
+        for (const line of decoder.write(data)) {
+          if (!line.trim()) continue;
+          const request = JSON.parse(line);
+          if (request.method === PACKAGED_AGENT_HANDSHAKE_METHOD) {
+            handshakeAttempts += 1;
+            candidate.end(
+              `${JSON.stringify({
+                jsonrpc: '2.0',
+                id: PACKAGED_AGENT_HANDSHAKE_ID,
+                error: {
+                  code: -32002,
+                  message: 'No Translator tab is available for the agent session.',
+                },
+              })}\n`
+            );
+          }
+        }
+      });
+    });
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(socketPath, resolve);
+    });
+
+    const child = spawn(
+      process.execPath,
+      [path.join(packageRoot, 'src', 'packaged-mcp.mjs')],
+      {
+        env: { ...process.env, HOME: fixtureRoot, XDG_CONFIG_HOME: '' },
+        stdio: ['pipe', 'pipe', 'pipe'],
+      }
+    );
+    const output = collectMessages(child.stdout);
+    child.stderr.resume();
+    t.after(async () => {
+      if (child.exitCode === null && child.signalCode === null) {
+        child.kill('SIGKILL');
+      }
+      await new Promise(resolve => server.close(resolve));
+      await fs.rm(fixtureRoot, { recursive: true, force: true });
+    });
+
+    child.stdin.write(
+      frame({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'app_status', arguments: {} },
+      })
+    );
+    const response = await withTimeout(
+      output.waitFor(message => message?.id === 1),
+      15_000,
+      'packaged MCP did not surface the handshake rejection error'
+    );
+    const value = toolValue(response.result);
+    assert.equal(response.result.isError, true);
+    assert.ok(handshakeAttempts >= 3);
+    assert.match(
+      value.error.message,
+      /No Translator tab is available for the agent session\./
+    );
+    assert.doesNotMatch(
+      value.error.message,
+      /stale or lacks an ownership lease/i
+    );
+
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    child.stdin.end();
+    assert.equal(
+      await withTimeout(
+        exited,
+        2_000,
+        'packaged MCP did not exit on stdin EOF'
+      ),
+      0
+    );
+  }
+);

@@ -61,6 +61,7 @@ function isRequestObject(value: unknown): value is Record<string, unknown> {
 
 interface AgentSocketServerOptions {
   onUnexpectedFailure?: (error: Error) => unknown;
+  ensureActiveTab?: () => Promise<WebContents | null>;
 }
 
 export class AgentSocketServer {
@@ -73,21 +74,24 @@ export class AgentSocketServer {
   private readonly socketInfoPath: string;
   private readonly clients = new Set<Socket>();
   private readonly authenticatedClients = new Set<Socket>();
+  private readonly pendingHandshakes = new Set<Socket>();
   private readonly clientRouteTokens = new Map<Socket, string>();
   private readonly clientSessionRoutes =
     new AgentClientSessionRouteRegistry<WebContents>(randomUUID);
   private readonly clientAbortControllers = new Map<Socket, AbortController>();
   private readonly onUnexpectedFailure?: (error: Error) => unknown;
+  private readonly ensureActiveTab?: () => Promise<WebContents | null>;
   private unexpectedFailureServer: NetServer | null = null;
   private mainWindow: BrowserWindow | null;
   private instanceToken = randomBytes(32).toString('hex');
 
   constructor(
     mainWindow: BrowserWindow,
-    { onUnexpectedFailure }: AgentSocketServerOptions = {}
+    { onUnexpectedFailure, ensureActiveTab }: AgentSocketServerOptions = {}
   ) {
     this.mainWindow = mainWindow;
     this.onUnexpectedFailure = onUnexpectedFailure;
+    this.ensureActiveTab = ensureActiveTab;
 
     const userData = app.getPath('userData');
     const socketDirectory = path.join(userData, 'agent');
@@ -250,19 +254,36 @@ export class AgentSocketServer {
     this.clientAbortControllers.set(socket, abortController);
     const decoder = new Utf8LineDecoder();
     const handshakeDeadline = setTimeout(() => {
-      if (!this.authenticatedClients.has(socket)) socket.destroy();
+      if (
+        !this.authenticatedClients.has(socket) &&
+        !this.pendingHandshakes.has(socket)
+      ) {
+        socket.destroy();
+      }
     }, PACKAGED_AGENT_HANDSHAKE_TIMEOUT_MS);
     handshakeDeadline.unref?.();
     const clearHandshakeDeadline = () => clearTimeout(handshakeDeadline);
     socket.setTimeout(PACKAGED_AGENT_HANDSHAKE_TIMEOUT_MS);
     socket.once('timeout', () => {
-      if (!this.authenticatedClients.has(socket)) socket.destroy();
+      if (
+        !this.authenticatedClients.has(socket) &&
+        !this.pendingHandshakes.has(socket)
+      ) {
+        socket.destroy();
+      }
     });
 
     socket.on('data', data => {
       try {
-        for (const line of decoder.write(data)) this.handleLine(socket, line);
-        if (this.authenticatedClients.has(socket)) clearHandshakeDeadline();
+        for (const line of decoder.write(data)) {
+          this.handleLine(server, socket, line);
+        }
+        if (
+          this.authenticatedClients.has(socket) ||
+          this.pendingHandshakes.has(socket)
+        ) {
+          clearHandshakeDeadline();
+        }
       } catch (error) {
         log.warn('[AgentSocketServer] Closing oversized client frame:', error);
         socket.destroy();
@@ -270,7 +291,9 @@ export class AgentSocketServer {
     });
     socket.once('end', () => {
       try {
-        for (const line of decoder.end()) this.handleLine(socket, line);
+        for (const line of decoder.end()) {
+          this.handleLine(server, socket, line);
+        }
       } catch (error) {
         log.warn('[AgentSocketServer] Closing oversized client frame:', error);
         socket.destroy();
@@ -284,6 +307,7 @@ export class AgentSocketServer {
       clearHandshakeDeadline();
       this.clients.delete(socket);
       this.authenticatedClients.delete(socket);
+      this.pendingHandshakes.delete(socket);
       this.clientRouteTokens.delete(socket);
       this.clientAbortControllers.delete(socket);
       abortController.abort();
@@ -298,6 +322,7 @@ export class AgentSocketServer {
     }
     this.clients.clear();
     this.authenticatedClients.clear();
+    this.pendingHandshakes.clear();
     this.clientRouteTokens.clear();
     this.clientSessionRoutes.clear();
     this.clientAbortControllers.clear();
@@ -316,13 +341,21 @@ export class AgentSocketServer {
     }
   }
 
-  private handleLine(socket: Socket, line: string): void {
+  private handleLine(server: NetServer, socket: Socket, line: string): void {
     if (!line.trim()) return;
+
+    if (this.pendingHandshakes.has(socket)) {
+      log.warn(
+        '[AgentSocketServer] Closing socket that sent frames before handshake completion.'
+      );
+      socket.destroy();
+      return;
+    }
 
     try {
       const request = JSON.parse(line);
       if (!this.authenticatedClients.has(socket)) {
-        this.handleHandshake(socket, request);
+        this.handleHandshake(server, socket, request);
         return;
       }
       const id = isRequestObject(request) ? request.id : null;
@@ -368,7 +401,11 @@ export class AgentSocketServer {
     }
   }
 
-  private handleHandshake(socket: Socket, request: unknown): void {
+  private handleHandshake(
+    server: NetServer,
+    socket: Socket,
+    request: unknown
+  ): void {
     const id = isRequestObject(request) ? request.id : null;
     const handshake = getValidPackagedAgentHandshake(
       request,
@@ -376,6 +413,7 @@ export class AgentSocketServer {
     );
 
     if (!handshake) {
+      log.warn('[AgentSocketServer] Rejected ownership handshake.');
       const response = `${JSON.stringify({
         jsonrpc: '2.0',
         id:
@@ -396,41 +434,85 @@ export class AgentSocketServer {
       return;
     }
 
-    let routeToken: string;
-    try {
-      routeToken = this.clientSessionRoutes.bind(
-        handshake.clientSessionId,
-        handshake.workspaceRouteToken,
-        getActiveAppWebContents()
-      ).routeToken;
-    } catch (error) {
-      const response = `${JSON.stringify({
+    const completeHandshake = (targetForNewSession: WebContents | null) => {
+      if (
+        this.stopping ||
+        this.server !== server ||
+        socket.destroyed ||
+        !this.clients.has(socket)
+      ) {
+        return;
+      }
+
+      let routeToken: string;
+      try {
+        routeToken = this.clientSessionRoutes.bind(
+          handshake.clientSessionId,
+          handshake.workspaceRouteToken,
+          targetForNewSession
+        ).routeToken;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        log.warn('[AgentSocketServer] Handshake session bind failed:', message);
+        const response = `${JSON.stringify({
+          jsonrpc: '2.0',
+          id: PACKAGED_AGENT_HANDSHAKE_ID,
+          error: {
+            code: -32002,
+            message,
+          },
+        })}\n`;
+        try {
+          socket.end(response);
+        } catch {
+          socket.destroy();
+        }
+        return;
+      }
+
+      this.authenticatedClients.add(socket);
+      this.clientRouteTokens.set(socket, routeToken);
+      socket.setTimeout(0);
+      this.writeResponse(socket, {
         jsonrpc: '2.0',
         id: PACKAGED_AGENT_HANDSHAKE_ID,
-        error: {
-          code: -32002,
-          message: error instanceof Error ? error.message : String(error),
+        result: {
+          protocolVersion: PACKAGED_AGENT_PROTOCOL_VERSION,
+          workspaceRouteToken: routeToken,
         },
-      })}\n`;
-      try {
-        socket.end(response);
-      } catch {
-        socket.destroy();
-      }
+      });
+    };
+
+    const activeTab = getActiveAppWebContents();
+    const needsWindowRecovery =
+      !activeTab &&
+      !handshake.workspaceRouteToken &&
+      !this.clientSessionRoutes.hasSession(handshake.clientSessionId) &&
+      Boolean(this.ensureActiveTab) &&
+      settingsStore.get('agentControlEnabled', false) === true;
+
+    if (!needsWindowRecovery) {
+      completeHandshake(activeTab);
       return;
     }
 
-    this.authenticatedClients.add(socket);
-    this.clientRouteTokens.set(socket, routeToken);
-    socket.setTimeout(0);
-    this.writeResponse(socket, {
-      jsonrpc: '2.0',
-      id: PACKAGED_AGENT_HANDSHAKE_ID,
-      result: {
-        protocolVersion: PACKAGED_AGENT_PROTOCOL_VERSION,
-        workspaceRouteToken: routeToken,
-      },
-    });
+    this.pendingHandshakes.add(socket);
+    void Promise.resolve()
+      .then(() => this.ensureActiveTab?.() ?? null)
+      .then(
+        recoveredTab => {
+          this.pendingHandshakes.delete(socket);
+          completeHandshake(recoveredTab ?? getActiveAppWebContents());
+        },
+        error => {
+          this.pendingHandshakes.delete(socket);
+          log.warn(
+            '[AgentSocketServer] Failed to recreate window for agent handshake:',
+            error
+          );
+          completeHandshake(getActiveAppWebContents());
+        }
+      );
   }
 
   private publishSocketDiscovery(): void {

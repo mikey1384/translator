@@ -120,6 +120,10 @@ export class AgentClientSessionRouteRegistry<
     return binding.target;
   }
 
+  hasSession(clientSessionId: string): boolean {
+    return this.routesBySession.has(clientSessionId);
+  }
+
   clear(): void {
     this.routesBySession.clear();
     this.routesByToken.clear();

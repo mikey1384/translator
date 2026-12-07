@@ -2590,6 +2590,21 @@ app
       if (!agentSocketServer) {
         agentSocketServer = new AgentSocketServer(window, {
           onUnexpectedFailure: error => failClosedAgentControl(error),
+          ensureActiveTab: async () => {
+            if (
+              isQuitting ||
+              settingsStore.get('agentControlEnabled', false) !== true
+            ) {
+              return null;
+            }
+            const existing = getActiveAppWebContents();
+            if (existing) return existing;
+            log.info(
+              '[main.ts] Authenticated agent handshake arrived with no open window; ensuring main window.'
+            );
+            await ensureMainWindow();
+            return getActiveAppWebContents();
+          },
         });
         log.info('[main.ts] Agent socket server initialized');
       }

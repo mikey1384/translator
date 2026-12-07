@@ -399,6 +399,24 @@ test('AgentSocketServer - requires a versioned per-start helper lease before met
       serverContent.includes('sessionTarget'),
     'authenticated helper reconnects must retain one exact renderer workspace'
   );
+  assert.ok(
+    serverContent.includes('this.pendingHandshakes.has(socket)') &&
+      serverContent.includes('this.ensureActiveTab') &&
+      serverContent.includes(
+        "settingsStore.get('agentControlEnabled', false) === true"
+      ),
+    'window recovery during handshake must be gated on authentication, kill switch, and pending-frame isolation'
+  );
+
+  const mainContent = fs.readFileSync(
+    path.join(projectRoot, 'packages/main/index.ts'),
+    'utf8'
+  );
+  assert.ok(
+    mainContent.includes('ensureActiveTab: async () =>') &&
+      mainContent.includes('await ensureMainWindow();'),
+    'main process must recreate a closed macOS window for an authenticated agent handshake'
+  );
 });
 
 test('agent socket status counts only authenticated controlling clients', () => {

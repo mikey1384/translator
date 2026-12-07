@@ -304,7 +304,9 @@ test('packaged helper sessions stay pinned across idle socket reconnects', () =>
   const first = createRouteTarget(1);
   const second = createRouteTarget(2);
 
+  assert.equal(routes.hasSession('client-1'), false);
   const initial = routes.bind('client-1', null, first);
+  assert.equal(routes.hasSession('client-1'), true);
   assert.equal(initial.target, first);
   assert.equal(initial.routeToken, 'route-1');
   assert.equal(routes.resolve(initial.routeToken), first);
