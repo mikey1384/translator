@@ -101,7 +101,8 @@ export function mergeZeroDurationSubtitleSegments(
 }
 
 export function normalizeSubtitleSegments(
-  segments: SrtSegment[]
+  segments: SrtSegment[],
+  mediaEndSec?: number
 ): SrtSegment[] {
   // Clone, normalize numeric times, and sort
   const items = (segments ?? [])
@@ -121,7 +122,7 @@ export function normalizeSubtitleSegments(
   // Forward normalization pass:
   // - ensure non-overlap and ordering
   // - join small gaps (< 5s) by extending previous to next.start
-  // - enforce minimum display duration of 3s, shifting subsequent start if needed
+  // - prefer three seconds of display without moving a later cue
   for (let i = 0; i < items.length; i++) {
     const prev = i > 0 ? items[i - 1] : null;
     const cur = items[i];
@@ -147,22 +148,20 @@ export function normalizeSubtitleSegments(
       }
     }
 
-    // Enforce minimum display duration only if it doesn't clash with the next cue
-    // i.e., extend to 3s when there is room, otherwise leave as-is.
     const desiredEnd = cur.start + MIN_DISPLAY_SEC;
-    if (cur.end - cur.start < MIN_DISPLAY_SEC) {
-      if (!next) {
-        // No next cue; we can safely extend to desiredEnd
-        cur.end = Math.max(cur.end, desiredEnd);
-      } else {
-        const available = next.start - cur.start; // time window until next cue starts
-        if (available >= MIN_DISPLAY_SEC) {
-          cur.end = Math.max(cur.end, Math.min(desiredEnd, next.start));
-        } else {
-          // Not enough room; do not extend into next cue
-          if (cur.end > next.start) cur.end = next.start;
-        }
+    if (!next) {
+      // A translation can run on an SRT alone. Without a known boundary,
+      // keep its final timestamp instead of padding it past the video.
+      if (
+        mediaEndSec != null &&
+        Number.isFinite(mediaEndSec) &&
+        mediaEndSec > cur.start
+      ) {
+        cur.end = Math.min(mediaEndSec, Math.max(cur.end, desiredEnd));
       }
+    } else if (cur.end < desiredEnd) {
+      cur.end =
+        next.start >= desiredEnd ? desiredEnd : Math.min(cur.end, next.start);
     }
   }
 
@@ -184,6 +183,7 @@ export async function finalizePass({
   speechIntervals,
   progressCallback,
   preserveTimings = false,
+  mediaEndSec,
 }: {
   segments: void | SrtSegment[];
   speechIntervals: Array<{ start: number; end: number }>;
@@ -191,6 +191,7 @@ export async function finalizePass({
   progressCallback?: GenerateProgressCallback;
   operationId?: string;
   preserveTimings?: boolean;
+  mediaEndSec?: number;
 }): Promise<GenerateSubtitlesFullResult> {
   progressCallback?.({
     percent: scaleProgress(0, Stage.REVIEW, Stage.FINAL),
@@ -200,7 +201,7 @@ export async function finalizePass({
 
   const items = preserveTimings
     ? ((segments ?? []) as SrtSegment[]).map(segment => ({ ...segment }))
-    : normalizeSubtitleSegments((segments ?? []) as SrtSegment[]);
+    : normalizeSubtitleSegments((segments ?? []) as SrtSegment[], mediaEndSec);
 
   const finalSrtContent = buildSrt({ segments: items, mode: 'dual' });
 

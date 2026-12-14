@@ -50,9 +50,12 @@ export async function extractSubtitlesFromMedia({
   progressCallback,
   services,
   preparedAudioPath = null,
+  transcriptionEndSec,
 }: {
   /** Audio already extracted by the caller (free-preview slice). */
   preparedAudioPath?: string | null;
+  /** End of the source video or the shorter free preview. */
+  transcriptionEndSec: number;
   options: GenerateSubtitlesOptions;
   operationId: string;
   signal: AbortSignal;
@@ -115,6 +118,7 @@ export async function extractSubtitlesFromMedia({
 
     const finalized = await finalizePass({
       segments,
+      mediaEndSec: transcriptionEndSec,
       speechIntervals,
       fileManager,
       progressCallback,

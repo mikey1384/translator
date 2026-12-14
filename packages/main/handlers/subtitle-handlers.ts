@@ -440,6 +440,9 @@ export async function handleGenerateSubtitles(
       });
     }
 
+    const transcriptionEndSec = previewAudioPath
+      ? Math.min(previewEndSec, sourceDurationSec)
+      : sourceDurationSec;
     const result = await runWithJobDetails(
       {
         ...finalOptions.jobContext,
@@ -458,6 +461,7 @@ export async function handleGenerateSubtitles(
       () =>
         extractSubtitlesFromMedia({
           preparedAudioPath: previewAudioPath,
+          transcriptionEndSec,
           options: finalOptions,
           operationId,
           signal: controller.signal,
@@ -472,10 +476,7 @@ export async function handleGenerateSubtitles(
       success: true,
       transcriptionCoverage: {
         durationSec: sourceDurationSec,
-        endSec:
-          Number.isFinite(previewEndSec) && previewEndSec > 0
-            ? Math.min(previewEndSec, sourceDurationSec)
-            : sourceDurationSec,
+        endSec: transcriptionEndSec,
       },
       subtitles: result.subtitles,
       segments: result.segments,
