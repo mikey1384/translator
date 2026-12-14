@@ -2234,7 +2234,7 @@ async function runAgentTranscription(
     }
     throw new Error(
       result.error ||
-      useUrlStore.getState().error ||
+        useUrlStore.getState().error ||
         'Translator could not transcribe the video.'
     );
   }
