@@ -208,3 +208,20 @@ test('a sign-in-only post is explained, not reported, and not offered as a retry
     'sign_in_required'
   );
 });
+
+test('a disconnected transcription offers localized recovery without exposing the job ID', () => {
+  const error = classifyError(
+    new Error(
+      "Error invoking remote method 'transcribe': Error: transcription-detached: Could not check transcription progress (job abc123)."
+    ),
+    { task: 'transcription' }
+  );
+  assert.equal(error.kind, 'network');
+  assert.equal(error.retryable, true);
+  assert.equal(
+    formatUserFacingError(error, t),
+    'errors.transcription.reconnect'
+  );
+  assert.match(error.defaultText, /same file/);
+  assert.doesNotMatch(error.defaultText, /abc123/);
+});

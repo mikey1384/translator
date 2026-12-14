@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Google Gemini API -kiintiösi on täynnä. Tarkista laskutus osoitteessa aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Litteroinnin edistymistä ei voitu tarkistaa. Palauta yhteys yrittämällä uudelleen samalla tiedostolla.",
       "providerUnavailable": "Litterointi (ElevenLabs Scribe) ei ole tilapäisesti käytettävissä, tai siihen ei saatu yhteyttä useista yrityksistä huolimatta. Yritä uudelleen muutaman minuutin kuluttua.",
       "fileTooLarge": "Tämä ääni on liian pitkä litteroitavaksi yhdessä työssä (yli noin {{hours}} tuntia). Jaa video lyhyempiin osiin ja litteroi jokainen osa erikseen.",
       "elevenLabsKeyRequired": "Litterointi käyttää ElevenLabs Scribea ja vaatii ElevenLabs-API-avaimen. Lisää avain Asetuksissa tai poista ”Käytä omia API-avaimiani” käytöstä, niin litterointi käyttää Stage5-minuuttejasi. OpenAI- tai Anthropic-avaintasi käytetään edelleen kääntämiseen.",

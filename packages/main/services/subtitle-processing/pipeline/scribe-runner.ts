@@ -169,6 +169,7 @@ export async function runScribeWithRetries<T>({
       if (isCancellationError(error, signal)) throw error;
       if (
         error?.code === 'DURABLE_TRANSCRIPTION_DETACHED' ||
+        error?.code === 'DURABLE_TRANSCRIPTION_FAILED' ||
         error?.code === 'DURABLE_TRANSCRIPTION_RESTART_REQUIRED'
       ) {
         throw error;

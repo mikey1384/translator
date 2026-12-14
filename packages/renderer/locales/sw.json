@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Kiwango chako cha Google Gemini API kimeisha. Tafadhali angalia malipo kwenye aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Haikuwezekana kuangalia maendeleo ya unukuzi. Jaribu tena ukitumia faili ileile ili kuunganisha tena.",
       "providerUnavailable": "Unakili (ElevenLabs Scribe) haupatikani kwa muda au haukuweza kufikiwa baada ya majaribio kadhaa. Tafadhali jaribu tena baada ya dakika chache.",
       "fileTooLarge": "Sauti hii ni ndefu mno kunakiliwa katika kazi moja (zaidi ya takriban saa {{hours}}). Gawanya video katika sehemu fupi zaidi kisha unakili kila sehemu.",
       "elevenLabsKeyRequired": "Kunakili hutumia ElevenLabs Scribe na kunahitaji ufunguo wa API wa ElevenLabs. Ongeza ufunguo kwenye Mipangilio, au zima “Tumia funguo zangu za API” ili kunakili kwa dakika zako za Stage5. Ufunguo wako wa OpenAI au Anthropic bado unatumika kwa tafsiri.",

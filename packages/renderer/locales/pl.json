@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Twój limit API Google Gemini został wyczerpany. Sprawdź rozliczenia na aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Nie udało się sprawdzić postępu transkrypcji. Spróbuj ponownie z tym samym plikiem, aby przywrócić połączenie.",
       "providerUnavailable": "Transkrypcja (ElevenLabs Scribe) jest tymczasowo niedostępna lub nie udało się z nią połączyć po kilku próbach. Spróbuj ponownie za kilka minut.",
       "fileTooLarge": "Ten dźwięk jest zbyt długi, aby przetranskrybować go w jednym zadaniu (ponad około {{hours}} godz.). Podziel wideo na krótsze części i przetranskrybuj każdą z nich.",
       "elevenLabsKeyRequired": "Transkrypcja korzysta z ElevenLabs Scribe i wymaga klucza API ElevenLabs. Dodaj go w Ustawieniach albo wyłącz „Używaj moich kluczy API”, aby robić transkrypcję za swoje minuty Stage5. Twój klucz OpenAI lub Anthropic nadal służy do tłumaczenia."

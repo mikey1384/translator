@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Google Gemini API kotanız doldu. Lütfen aistudio.google.com adresinden faturalandırmayı kontrol edin."
     },
     "transcription": {
+      "reconnect": "Yazıya dökme işleminin ilerlemesi kontrol edilemedi. Yeniden bağlanmak için aynı dosyayla tekrar deneyin.",
       "providerUnavailable": "Yazıya dökme hizmeti (ElevenLabs Scribe) geçici olarak kullanılamıyor ya da birkaç denemeden sonra ulaşılamadı. Lütfen birkaç dakika sonra yeniden deneyin.",
       "fileTooLarge": "Bu ses tek seferde yazıya dökülemeyecek kadar uzun (yaklaşık {{hours}} saatten fazla). Videoyu daha kısa parçalara bölün ve her parçayı ayrı ayrı yazıya dökün.",
       "elevenLabsKeyRequired": "Yazıya dökme ElevenLabs Scribe kullanır ve bir ElevenLabs API anahtarı gerektirir. Ayarlar’dan bir anahtar ekleyin ya da Stage5 dakikalarınızla yazıya dökmek için “Kendi API anahtarlarımı kullan” seçeneğini kapatın. OpenAI veya Anthropic anahtarınız çeviri için kullanılmaya devam eder.",

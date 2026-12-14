@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Kimerült a Google Gemini API-kvótád. Ellenőrizd a számlázást az aistudio.google.com oldalon."
     },
     "transcription": {
+      "reconnect": "Nem sikerült ellenőrizni az átírás állapotát. Az újracsatlakozáshoz próbálja meg újra ugyanazzal a fájllal.",
       "providerUnavailable": "Az átírás (ElevenLabs Scribe) átmenetileg nem érhető el, vagy több próbálkozás után sem sikerült csatlakozni hozzá. Próbáld újra néhány perc múlva.",
       "fileTooLarge": "Ez a hanganyag túl hosszú egyetlen átíráshoz (több mint kb. {{hours}} óra). Oszd fel a videót rövidebb részekre, és írd át őket külön.",
       "elevenLabsKeyRequired": "Az átírás az ElevenLabs Scribe-ot használja, ehhez ElevenLabs API-kulcs kell. Add meg a Beállításokban, vagy kapcsold ki a „Saját API-kulcsaim használata” kapcsolót, és írj át a Stage5-perceiddel. Az OpenAI- vagy Anthropic-kulcsodat továbbra is a fordításhoz használjuk."

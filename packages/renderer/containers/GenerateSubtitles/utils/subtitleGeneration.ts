@@ -58,6 +58,8 @@ export interface GenerateSubtitlesParams {
 
 export interface GenerateSubtitlesResult {
   success: boolean;
+  /** Localized reason, including credit refusals handled by a dialog without a banner. */
+  error?: string;
   cancelled?: boolean;
   subtitles?: string;
 }
@@ -779,7 +781,7 @@ export async function executeSubtitleGeneration({
         workflowOwner,
       });
 
-      return { success: false, cancelled };
+      return { success: false, cancelled, error: failure.stage };
     }
   } catch (error) {
     logError('transcribe', error, {
@@ -809,7 +811,7 @@ export async function executeSubtitleGeneration({
       workflowOwner,
     });
 
-    return { success: false, cancelled };
+    return { success: false, cancelled, error: failure.stage };
   }
 }
 

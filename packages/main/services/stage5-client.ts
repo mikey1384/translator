@@ -39,6 +39,8 @@ import {
   getRelayErrorMessage,
   getRelayStatus,
   shouldRetryDubDirectRequest,
+  readTranscriptionStatusWithRetry,
+  shouldDetachDurableTranscriptionForTransientError,
 } from './stage5-client-retry.js';
 
 export { STAGE5_API_URL, RELAY_URL };
@@ -73,27 +75,14 @@ const DURABLE_TRANSCRIPTION_RESUME_TTL_MS = 24 * 60 * 60 * 1_000;
 const DURABLE_TRANSCRIPTION_DETACHED_CODE = 'DURABLE_TRANSCRIPTION_DETACHED';
 const DURABLE_TRANSCRIPTION_RESTART_REQUIRED_CODE =
   'DURABLE_TRANSCRIPTION_RESTART_REQUIRED';
-const DURABLE_TRANSCRIPTION_TRANSIENT_DETACHABLE_STATUSES = new Set([
-  408, 425, 429, 500, 502, 503, 504, 522, 524,
-]);
-const DURABLE_TRANSCRIPTION_TRANSIENT_DETACHABLE_CODES = new Set([
-  'ECONNABORTED',
-  'ECONNREFUSED',
-  'ECONNRESET',
-  'EHOSTUNREACH',
-  'ENETUNREACH',
-  'ERR_NETWORK',
-  'ETIMEDOUT',
-]);
-const DURABLE_TRANSCRIPTION_TRANSIENT_DETACHABLE_MESSAGE_PATTERN =
-  /(timeout|timed out|temporarily unavailable|connection reset|fetch failed|gateway|rate limit|socket hang up|network)/i;
-
 const durableTranscriptionStore = createSafeStore<{
   jobs: Record<string, DurableTranscriptionResumeRecord>;
+  recoveryNonces: Record<string, string>;
 }>({
   name: 'durable-transcription-jobs',
   defaults: {
     jobs: {},
+    recoveryNonces: {},
   },
 });
 
@@ -192,35 +181,7 @@ function clearDurableTranscriptionResumeJob(recoveryKey?: string): void {
 }
 
 function buildDetachedDurableTranscriptionMessage(jobId: string): string {
-  return `Durable transcription is still running on Stage5 (job ${jobId}). Start the same file again to reconnect.`;
-}
-
-function shouldDetachDurableTranscriptionForTransientError(
-  error: any
-): boolean {
-  const status = getRelayStatus(error);
-  if (status != null) {
-    if (status >= 200 && status < 400) {
-      return false;
-    }
-    if (DURABLE_TRANSCRIPTION_TRANSIENT_DETACHABLE_STATUSES.has(status)) {
-      return true;
-    }
-  }
-
-  const code = String(error?.code ?? '').toUpperCase();
-  if (code && DURABLE_TRANSCRIPTION_TRANSIENT_DETACHABLE_CODES.has(code)) {
-    return true;
-  }
-
-  const message = getRelayErrorMessage(error) || String(error?.message ?? '');
-  if (
-    DURABLE_TRANSCRIPTION_TRANSIENT_DETACHABLE_MESSAGE_PATTERN.test(message)
-  ) {
-    return true;
-  }
-
-  return Boolean(error?.request) && !error?.response;
+  return `${ERROR_CODES.TRANSCRIPTION_DETACHED}: Could not check transcription progress (job ${jobId}). Retry with the same file to reconnect.`;
 }
 
 function sendNetLog(
@@ -371,7 +332,7 @@ function getDurableTranscriptionRecoveryNonce(
 ): string | undefined {
   const normalizedKey = String(recoveryKey || '').trim();
   if (!normalizedKey) return undefined;
-  const raw = durableTranscriptionStore.get('recoveryNonces', {} as any);
+  const raw = durableTranscriptionStore.get('recoveryNonces', {});
   if (!raw || typeof raw !== 'object') return undefined;
   const value = (raw as Record<string, unknown>)[normalizedKey];
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -383,14 +344,12 @@ export function rotateDurableTranscriptionRecoveryNonce(
   const normalizedKey = String(recoveryKey || '').trim();
   if (!normalizedKey) return undefined;
   clearDurableTranscriptionResumeJob(normalizedKey);
-  const raw = durableTranscriptionStore.get('recoveryNonces', {} as any);
+  const raw = durableTranscriptionStore.get('recoveryNonces', {});
   const nonces: Record<string, string> =
-    raw && typeof raw === 'object'
-      ? { ...(raw as Record<string, string>) }
-      : {};
+    raw && typeof raw === 'object' ? { ...raw } : {};
   const nextNonce = crypto.randomBytes(6).toString('hex');
   nonces[normalizedKey] = nextNonce;
-  durableTranscriptionStore.set('recoveryNonces', nonces as any);
+  durableTranscriptionStore.set('recoveryNonces', nonces);
   return nextNonce;
 }
 
@@ -401,29 +360,35 @@ async function fetchDurableTranscriptionStatus({
   jobId: string;
   signal?: AbortSignal;
 }) {
-  const statusResponse = await withStage5AuthRetryOnResponse(authHeaders =>
-    axios.get(`${STAGE5_API_URL}/transcribe/status/${jobId}`, {
-      headers: authHeaders,
-      signal,
-      validateStatus: () => true,
-    })
-  );
-  throwIfStage5UpdateRequiredResponse({
-    response: statusResponse,
-    source: 'stage5-api',
+  return readTranscriptionStatusWithRetry({
+    signal,
+    wait: waitForAbortableDelay,
+    read: async () => {
+      const url = `${STAGE5_API_URL}/transcribe/status/${jobId}`;
+      const response = await withStage5AuthRetryOnResponse(authHeaders =>
+        axios.get(url, {
+          headers: authHeaders,
+          signal,
+          timeout: 30_000,
+          validateStatus: () => true,
+        })
+      );
+      throwIfStage5UpdateRequiredResponse({ response, source: 'stage5-api' });
+      if (response.status === 402) {
+        throw new Error(ERROR_CODES.INSUFFICIENT_CREDITS);
+      }
+      sendNetLog(
+        'info',
+        `GET /transcribe/status/${jobId} -> ${response.status}`,
+        {
+          url,
+          method: 'GET',
+          status: response.status,
+        }
+      );
+      return response;
+    },
   });
-
-  sendNetLog(
-    'info',
-    `GET /transcribe/status/${jobId} -> ${statusResponse.status}`,
-    {
-      url: `${STAGE5_API_URL}/transcribe/status/${jobId}`,
-      method: 'GET',
-      status: statusResponse.status,
-    }
-  );
-
-  return statusResponse;
 }
 
 async function startDurableTranscriptionJob({
@@ -665,9 +630,14 @@ async function pollDurableTranscriptionJob({
     if (resultData?.status === 'failed') {
       clearDurableTranscriptionResumeJob(recoveryKey);
       const failedCode = getStage5TranscriptionErrorCode(undefined, resultData);
-      throw failedCode
-        ? transcriptionErrorFromCode(failedCode)
-        : new Error(resultData.error || 'Transcription failed');
+      // A failed job is terminal even when its provider mentions a timeout.
+      // Do not recreate its resume entry or resubmit it in the Scribe loop.
+      throw Object.assign(
+        failedCode
+          ? transcriptionErrorFromCode(failedCode)
+          : new Error(resultData.error || 'Transcription failed'),
+        { code: 'DURABLE_TRANSCRIPTION_FAILED' }
+      );
     }
 
     const { stage, percent } = getTranscriptionProgress(
@@ -1527,7 +1497,10 @@ export async function transcribeViaR2({
       recoveryKey,
     });
   } catch (error: any) {
-    if (error?.code === DURABLE_TRANSCRIPTION_DETACHED_CODE) {
+    if (
+      error?.code === DURABLE_TRANSCRIPTION_DETACHED_CODE ||
+      error?.code === 'DURABLE_TRANSCRIPTION_FAILED'
+    ) {
       throw error;
     }
     if (

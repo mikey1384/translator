@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Vaše kvóta Google Gemini API byla vyčerpána. Zkontrolujte prosím fakturaci na aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Průběh přepisu se nepodařilo ověřit. Chcete-li obnovit připojení, zkuste to znovu se stejným souborem.",
       "providerUnavailable": "Přepis (ElevenLabs Scribe) je dočasně nedostupný nebo se ani po několika pokusech nepodařilo připojit. Zkuste to prosím znovu za několik minut.",
       "fileTooLarge": "Tento zvuk je příliš dlouhý na přepis v jedné úloze (více než přibližně {{hours}} h). Rozdělte video na kratší části a přepište každou zvlášť.",
       "elevenLabsKeyRequired": "Přepis používá ElevenLabs Scribe a potřebuje API klíč ElevenLabs. Přidejte ho v Nastavení, nebo vypněte „Použít mé API klíče“ a přepisujte za své minuty Stage5. Váš klíč OpenAI nebo Anthropic se pro překlad používá i nadále."

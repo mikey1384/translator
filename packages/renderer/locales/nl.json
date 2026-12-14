@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Je Google Gemini API-quotum is op. Controleer de facturering op aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "De voortgang van de transcriptie kon niet worden gecontroleerd. Probeer het opnieuw met hetzelfde bestand om opnieuw verbinding te maken.",
       "providerUnavailable": "Uitschrijven (ElevenLabs Scribe) is tijdelijk niet beschikbaar of kon na meerdere pogingen niet worden bereikt. Probeer het over een paar minuten opnieuw.",
       "fileTooLarge": "Deze audio is te lang om in één keer uit te schrijven (meer dan ongeveer {{hours}} uur). Splits de video in kortere delen en schrijf elk deel apart uit.",
       "elevenLabsKeyRequired": "Uitschrijven gebeurt met ElevenLabs Scribe en daarvoor is een ElevenLabs API-sleutel nodig. Voeg er een toe in Instellingen, of zet ‘Mijn API-sleutels gebruiken’ uit om met je Stage5-minuten uit te schrijven. Je OpenAI- of Anthropic-sleutel wordt nog steeds gebruikt voor vertaling.",

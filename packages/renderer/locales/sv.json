@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Din Google Gemini API-kvot är slut. Kontrollera faktureringen på aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Det gick inte att kontrollera hur långt transkriberingen har kommit. Försök igen med samma fil för att återansluta.",
       "providerUnavailable": "Transkribering (ElevenLabs Scribe) är tillfälligt otillgänglig eller kunde inte nås efter flera försök. Försök igen om några minuter.",
       "fileTooLarge": "Det här ljudet är för långt för att transkriberas i ett enda jobb (mer än cirka {{hours}} timmar). Dela upp videon i kortare delar och transkribera varje del.",
       "elevenLabsKeyRequired": "Transkribering använder ElevenLabs Scribe och kräver en ElevenLabs API-nyckel. Lägg till en i Inställningar, eller stäng av ”Använd mina API-nycklar” för att transkribera med dina Stage5-minuter. Din OpenAI- eller Anthropic-nyckel används fortfarande för översättning.",

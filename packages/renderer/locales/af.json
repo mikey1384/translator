@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Jou Google Gemini API-kwota is uitgeput. Kontroleer asseblief fakturering by aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Kon nie die vordering van die transkripsie nagaan nie. Probeer weer met dieselfde lêer om weer te koppel.",
       "providerUnavailable": "Transkripsie (ElevenLabs Scribe) is tydelik onbeskikbaar of kon na verskeie pogings nie bereik word nie. Probeer asseblief oor 'n paar minute weer.",
       "fileTooLarge": "Hierdie oudio is te lank om in een taak te transkribeer (meer as ongeveer {{hours}} uur). Verdeel die video in korter dele en transkribeer elke deel.",
       "elevenLabsKeyRequired": "Transkripsie gebruik ElevenLabs Scribe en benodig ’n ElevenLabs API-sleutel. Voeg een by in Instellings, of skakel “Gebruik my API-sleutels” af om met jou Stage5-minute te transkribeer. Jou OpenAI- of Anthropic-sleutel word steeds vir vertaling gebruik.",

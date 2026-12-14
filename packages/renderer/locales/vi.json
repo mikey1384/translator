@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Hạn mức Google Gemini API của bạn đã hết. Hãy kiểm tra thanh toán tại aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Không thể kiểm tra tiến độ chép lời. Hãy thử lại với cùng tệp để kết nối lại.",
       "providerUnavailable": "Chép lời (ElevenLabs Scribe) tạm thời không khả dụng hoặc không thể kết nối sau nhiều lần thử. Hãy thử lại sau vài phút.",
       "fileTooLarge": "Âm thanh này quá dài để chép lời trong một lần (hơn khoảng {{hours}} giờ). Hãy chia video thành các phần ngắn hơn và chép lời từng phần.",
       "elevenLabsKeyRequired": "Chép lời dùng ElevenLabs Scribe và cần API key ElevenLabs. Hãy thêm key trong Cài đặt, hoặc tắt “Dùng API key của tôi” để chép lời bằng số phút Stage5 của bạn. API key OpenAI hoặc Anthropic của bạn vẫn được dùng để dịch."

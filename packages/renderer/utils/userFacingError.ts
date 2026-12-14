@@ -341,6 +341,18 @@ export function classifyError(
     });
   }
 
+  if (text.startsWith(ERROR_CODES.TRANSCRIPTION_DETACHED)) {
+    return build(task, text, {
+      kind: 'network',
+      code: ERROR_CODES.TRANSCRIPTION_DETACHED,
+      i18nKey: 'errors.transcription.reconnect',
+      defaultText:
+        'Couldn’t check transcription progress. Retry with the same file to reconnect.',
+      retryable: true,
+      report: 'offer',
+    });
+  }
+
   const knownCode = findKnownErrorCode(text);
   if (knownCode) {
     return build(task, text, {

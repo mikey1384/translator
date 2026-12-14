@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Google Gemini API 할당량이 소진됐어요. aistudio.google.com에서 결제 설정을 확인해 주세요."
     },
     "transcription": {
+      "reconnect": "받아쓰기 진행 상황을 확인할 수 없어요. 같은 파일로 다시 시도하면 기존 작업에 다시 연결할 수 있어요.",
       "providerUnavailable": "받아쓰기(ElevenLabs Scribe)를 잠시 쓸 수 없거나, 여러 번 시도했지만 연결하지 못했어요. 몇 분 뒤 다시 시도해 주세요.",
       "fileTooLarge": "이 오디오는 한 번에 받아쓰기엔 너무 길어요(약 {{hours}}시간 초과). 영상을 짧게 나눈 뒤 부분마다 받아쓰기해 주세요.",
       "elevenLabsKeyRequired": "받아쓰기는 ElevenLabs Scribe를 쓰기 때문에 ElevenLabs API 키가 필요해요. 설정에서 키를 추가하거나, “내 API 키 사용”을 끄고 내 시간으로 받아쓰세요. OpenAI나 Anthropic 키는 계속 번역에 쓰여요."

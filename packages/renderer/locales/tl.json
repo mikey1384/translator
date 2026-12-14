@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Ubos na ang Google Gemini API quota mo. Pakisuri ang billing sa aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Hindi masuri ang progreso ng transkripsyon. Subukang muli gamit ang parehong file para kumonekta ulit.",
       "providerUnavailable": "Pansamantalang hindi available ang transcription (ElevenLabs Scribe) o hindi ito ma-reach pagkatapos ng ilang pagsubok. Pakisubukang muli pagkalipas ng ilang minuto.",
       "fileTooLarge": "Masyadong mahaba ang audio na ito para ma-transcribe sa iisang job (higit sa mga {{hours}} oras). Hatiin ang video sa mas maiikling bahagi at i-transcribe ang bawat bahagi.",
       "elevenLabsKeyRequired": "Gumagamit ang transcription ng ElevenLabs Scribe at kailangan nito ng ElevenLabs API key. Magdagdag ng isa sa Mga Setting, o i-off ang “Gamitin ang aking mga API key” para mag-transcribe gamit ang minuto mo sa Stage5. Ginagamit pa rin ang iyong OpenAI o Anthropic key para sa pagsasalin.",

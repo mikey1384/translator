@@ -211,6 +211,7 @@ export const ERROR_CODES = {
   ELEVENLABS_INSUFFICIENT_QUOTA: 'elevenlabs-insufficient-quota',
   // Transcription is ElevenLabs Scribe only (no Whisper fallback):
   // Scribe unavailable after server and client retries.
+  TRANSCRIPTION_DETACHED: 'transcription-detached',
   TRANSCRIPTION_PROVIDER_UNAVAILABLE: 'transcription-provider-unavailable',
   // Stage5 audio over the durable R2 upload limit; split the video.
   TRANSCRIPTION_FILE_TOO_LARGE: 'transcription-file-too-large',

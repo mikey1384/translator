@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "מכסת ה-API של Google Gemini שלכם נגמרה. בדקו את החיוב ב-aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "לא ניתן לבדוק את התקדמות התמלול. כדי להתחבר מחדש, נסו שוב עם אותו קובץ.",
       "providerUnavailable": "התמלול (ElevenLabs Scribe) לא זמין כרגע, או שלא הצלחנו להתחבר אליו אחרי כמה ניסיונות. נסו שוב בעוד כמה דקות.",
       "fileTooLarge": "השמע הזה ארוך מדי לתמלול במשימה אחת (יותר מכ-{{hours}} שעות). פצלו את הסרטון לחלקים קצרים יותר ותמללו כל חלק בנפרד.",
       "elevenLabsKeyRequired": "התמלול משתמש ב-ElevenLabs Scribe ודורש מפתח API של ElevenLabs. הוסיפו מפתח בהגדרות, או כבו את “שימוש במפתחות ה-API שלי” כדי לתמלל עם הדקות של Stage5. מפתח ה-OpenAI או ה-Anthropic שלכם ימשיך לשמש לתרגום.",

@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Dein Google-Gemini-API-Kontingent ist aufgebraucht. Prüf die Abrechnung auf aistudio.google.com."
     },
     "transcription": {
+      "reconnect": "Der Fortschritt der Transkription konnte nicht abgerufen werden. Versuche es erneut mit derselben Datei, um die Verbindung wiederherzustellen.",
       "providerUnavailable": "Die Transkription (ElevenLabs Scribe) ist vorübergehend nicht verfügbar oder konnte nach mehreren Versuchen nicht erreicht werden. Bitte versuche es in ein paar Minuten erneut.",
       "fileTooLarge": "Diese Audiodatei ist zu lang, um in einem Auftrag transkribiert zu werden (mehr als etwa {{hours}} Stunden). Teile das Video in kürzere Abschnitte auf und transkribiere jeden Abschnitt einzeln.",
       "elevenLabsKeyRequired": "Die Transkription läuft über ElevenLabs Scribe und braucht einen ElevenLabs-API-Schlüssel. Füge einen in den Einstellungen hinzu oder schalte „Meine API-Schlüssel verwenden“ aus, um mit deinen Stage5-Minuten zu transkribieren. Dein OpenAI- oder Anthropic-Schlüssel wird weiterhin für die Übersetzung verwendet.",

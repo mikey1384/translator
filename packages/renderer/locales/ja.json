@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "Google Gemini APIの割り当て上限に達しました。aistudio.google.comで課金設定を確認してください。"
     },
     "transcription": {
+      "reconnect": "文字起こしの進捗を確認できませんでした。同じファイルで再試行すると再接続できます。",
       "providerUnavailable": "文字起こし（ElevenLabs Scribe）が一時的に利用できないか、数回試行しても接続できませんでした。数分後にもう一度お試しください。",
       "fileTooLarge": "この音声は長すぎるため、1回のジョブで文字起こしできません（約 {{hours}} 時間を超えています）。動画を短いパートに分割し、各パートを文字起こししてください。",
       "elevenLabsKeyRequired": "文字起こしには ElevenLabs Scribe を使用するため、ElevenLabs の API キーが必要です。設定でキーを追加するか、「自分のAPIキーを使用」をオフにして、Stage5の時間で文字起こししてください。OpenAI または Anthropic のキーは引き続き翻訳に使用されます。"

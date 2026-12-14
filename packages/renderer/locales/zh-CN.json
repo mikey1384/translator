@@ -115,6 +115,7 @@
       "geminiInsufficientQuota": "你的Google Gemini API配额已用完。请前往aistudio.google.com检查结算设置。"
     },
     "transcription": {
+      "reconnect": "无法查看转写进度。请使用同一文件重试，以重新连接。",
       "providerUnavailable": "转录服务（ElevenLabs Scribe）暂时不可用，或多次尝试后仍无法连接。请几分钟后重试。",
       "fileTooLarge": "此音频过长，无法在一个任务中转录（超过约 {{hours}} 小时）。请将视频拆分为较短的部分，并分别转录每个部分。",
       "elevenLabsKeyRequired": "转录使用 ElevenLabs Scribe，需要 ElevenLabs API 密钥。请在设置中添加；或关闭“使用我的 API 密钥”，改用你的 Stage5 时长转录。你的 OpenAI 或 Anthropic 密钥仍用于翻译。"
