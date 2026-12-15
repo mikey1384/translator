@@ -6,6 +6,7 @@ import {
   intoLanguageName,
   sentenceLanguageName,
 } from '../../utils/languageName';
+import PreviewSampleButton from './PreviewSampleButton';
 import Button from '../Button';
 import { useCreditCheckout } from '../BuyCreditsButton';
 import { useCreditStore, useUIStore, useVideoStore } from '../../state';
@@ -37,7 +38,17 @@ import type { FreePreviewDismissReasonEvent } from '@shared-types/app';
 const card = css`
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
+  flex-wrap: wrap;
+  & button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    height: auto;
+  }
+  & button svg {
+    flex-shrink: 0;
+  }
   padding: 18px 20px;
   border-radius: 18px;
   background: ${colors.surface};
@@ -62,7 +73,10 @@ const card = css`
 `;
 
 const textCol = css`
-  flex: 1;
+  flex: 1 1 275px;
+  @media (max-width: 760px) {
+    flex-basis: auto;
+  }
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -88,7 +102,9 @@ const body = css`
 const actions = css`
   display: flex;
   gap: 10px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
 `;
 
@@ -339,6 +355,10 @@ export default function FreePreviewOffer() {
     void resumeFreePreview(preview.key);
   };
   const buy = () => {
+    if (preview.status === 'offer')
+      void SystemIPC.trackHandoffEvent('preview_sample_card_clicked').catch(
+        () => {}
+      );
     logButton('free_preview_finish_buy', { packId: pack.id });
     void SystemIPC.trackPurchaseEvent('free_preview_offer_clicked', {
       packId: pack.id,
@@ -568,7 +588,7 @@ export default function FreePreviewOffer() {
     detail = coversAll
       ? t(
           'freePreview.offerBody',
-          'Finish the whole video for {{price}}. It covers the remaining {{remaining}} minutes, and what’s left over stays for your next video.',
+          'We estimate the {{price}} pack will cover the remaining {{remaining}} min. Keep unused credits for your next video.',
           { price, remaining, count: remaining }
         )
       : t(
@@ -621,6 +641,14 @@ export default function FreePreviewOffer() {
         <p className={title}>{headline}</p>
         <p className={body}>{detail}</p>
         {canFinishNow ? null : <CheckoutCurrencyNote />}
+        {preview.status === 'offer' &&
+        preview.coveredSecs > 0 &&
+        preview.coveredSecs < preview.durationSecs &&
+        authoritative &&
+        !canFinishNow &&
+        !loading ? (
+          <PreviewSampleButton preview={preview} />
+        ) : null}
       </div>
       <div className={actions}>
         <Button

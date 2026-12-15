@@ -5,6 +5,7 @@
  * or token); stage5-api stores per-day totals per name, platform and version.
  */
 
+import { SAMPLE_UI_EVENTS } from './preview-sample-counts.js';
 import type {
   FreePreviewDismissReasonEvent,
   HandoffFunnelEvent,
@@ -73,6 +74,7 @@ export const PROVISIONAL_USAGE_EVENTS: ReadonlySet<string> = new Set([
 ]);
 
 const rendererEventSet = new Set<string>([
+  ...SAMPLE_UI_EVENTS,
   ...RENDERER_HANDOFF_FUNNEL_EVENTS,
   ...FREE_PREVIEW_DISMISS_REASON_EVENTS,
 ]);
@@ -81,6 +83,7 @@ const rendererEventSet = new Set<string>([
 export function isRendererHandoffFunnelEvent(
   event: unknown
 ): event is
+  | (typeof SAMPLE_UI_EVENTS)[number]
   | (typeof RENDERER_HANDOFF_FUNNEL_EVENTS)[number]
   | (typeof FREE_PREVIEW_DISMISS_REASON_EVENTS)[number] {
   return typeof event === 'string' && rendererEventSet.has(event);

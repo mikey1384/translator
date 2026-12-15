@@ -197,6 +197,9 @@ export default function VideoPlayerPreviewNudge({
       void resumeFreePreview(preview.key);
       return;
     }
+    void SystemIPC.trackHandoffEvent('preview_sample_player_clicked').catch(
+      () => {}
+    );
     logButton('free_preview_finish_buy', {
       packId: pack.id,
       source: 'player-cutoff-nudge',

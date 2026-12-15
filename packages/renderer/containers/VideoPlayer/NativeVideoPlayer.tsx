@@ -19,6 +19,7 @@ import {
   nativeSeek,
 } from '../../native-player';
 
+import { useFreePreviewStore } from '../../state/free-preview-store';
 import BaseSubtitleDisplay from '../../components/BaseSubtitleDisplay';
 import type { SubtitleTypeface } from '../../../shared/constants/subtitle-styles';
 import {
@@ -118,7 +119,7 @@ export default function NativeVideoPlayer({
   baseFontSize,
   stylePreset,
   typeface,
-  subtitleDisplayMode,
+  subtitleDisplayMode: preferredMode,
   isAudioOnly,
   videoHeight,
   videoWidth,
@@ -126,6 +127,8 @@ export default function NativeVideoPlayer({
   displayWidth,
 }: NativeVideoPlayerProps) {
   const { t } = useTranslation();
+  const playingSample = useFreePreviewStore(s => s.playingSample);
+  const subtitleDisplayMode = playingSample ? 'translation' : preferredMode;
   const videoUrl = useVideoStore(s => s.url);
   const videoPath = useVideoStore(s => s.path);
   const togglePlay = useVideoStore(s => s.togglePlay);

@@ -32,6 +32,7 @@ import type {
   UrlSourceType,
 } from './url-download-funnel.js';
 import { shouldSendProductAnalytics } from './product-analytics-policy.js';
+import { sampleMilestones } from './preview-sample-counts.js';
 import {
   countAnonymousAppOpen,
   countAnonymousUsage,
@@ -576,6 +577,8 @@ export async function trackPurchaseFunnelEvent(
     failureReason?: PurchaseFailureReason;
   } = {}
 ): Promise<void> {
+  for (const milestone of sampleMilestones(event, details.placement))
+    countAnonymousUsage(milestone);
   countAnonymousUsage(event);
   if (!productAnalyticsEnabled()) return;
   const eventId = randomUUID();

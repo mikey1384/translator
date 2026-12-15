@@ -1,3 +1,8 @@
+import {
+  SAMPLE_EVENTS,
+  nextSampleWeek,
+  type SampleWeek,
+} from './preview-sample-counts.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import nodeProcess from 'node:process';
@@ -23,6 +28,7 @@ import { PROVISIONAL_USAGE_EVENTS } from './handoff-funnel.js';
 type UsageCountStore = {
   pending: PendingCounts;
   firstOpenCounted?: boolean;
+  sampleWeek?: SampleWeek;
 };
 
 const FLUSH_DELAY_MS = 5_000;
@@ -64,6 +70,11 @@ function scheduleFlush(): void {
 export function countAnonymousUsage(event: string): void {
   if (!available()) return;
   try {
+    if (SAMPLE_EVENTS.has(event)) {
+      const next = nextSampleWeek(store.get('sampleWeek'), event, Date.now());
+      if (!next) return;
+      store.set('sampleWeek', next);
+    }
     store.set('pending', addCount(readPending(), event, new Date()));
     scheduleFlush();
   } catch (error) {
@@ -90,7 +101,10 @@ function isNewInstall(): boolean {
 export function countAnonymousAppOpen(): void {
   if (!available()) return;
   if (store.get('firstOpenCounted') !== true) {
-    if (isNewInstall()) countAnonymousUsage('app_first_open');
+    if (isNewInstall()) {
+      store.set('sampleWeek', { opened: Date.now(), seen: [] });
+      countAnonymousUsage('app_first_open');
+    }
     store.set('firstOpenCounted', true);
   }
   countAnonymousUsage('app_open');
@@ -135,17 +149,22 @@ export function flushAnonymousUsageCounts(): Promise<void> {
   flushing = (async () => {
     store.set('pending', readPending());
     const establishedSent = await postBatch(
-      event => !PROVISIONAL_USAGE_EVENTS.has(event),
+      event =>
+        !PROVISIONAL_USAGE_EVENTS.has(event) && !SAMPLE_EVENTS.has(event),
       true
     );
     await postBatch(event => PROVISIONAL_USAGE_EVENTS.has(event), false);
+    // Old servers reject a whole request containing any unknown event.
+    await postBatch(event => SAMPLE_EVENTS.has(event), false);
     const left = readPending();
     // More established counts than one request holds: send the rest soon.
     // Provisional ones wait for the regular flushes instead of retrying hot.
     if (
       establishedSent &&
       Object.keys(left).some(
-        key => !PROVISIONAL_USAGE_EVENTS.has(key.slice(11))
+        key =>
+          !PROVISIONAL_USAGE_EVENTS.has(key.slice(11)) &&
+          !SAMPLE_EVENTS.has(key.slice(11))
       )
     )
       scheduleFlush();

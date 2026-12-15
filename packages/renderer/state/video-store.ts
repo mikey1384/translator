@@ -5,6 +5,7 @@ import * as VideoIPC from '../ipc/video';
 import * as FileIPC from '../ipc/file';
 import { useTaskStore } from './task-store';
 import { useUIStore } from './ui-store';
+import { useFreePreviewStore } from './free-preview-store';
 import { useSubStore } from './subtitle-store';
 import {
   maybeAutoMountStoredSubtitleForVideo,
@@ -868,6 +869,7 @@ export const useVideoStore = createWithEqualityFn<State & Actions>()(
       }
       attachSaver(state.path);
       const onTimeUpdate = () => {
+        if (useFreePreviewStore.getState().playingSample) return;
         if (currentSaver) {
           currentSaver(np.currentTime);
         }

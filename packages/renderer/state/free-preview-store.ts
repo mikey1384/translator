@@ -78,6 +78,7 @@ function write(items: Record<string, FreePreview>) {
 }
 
 interface FreePreviewState {
+  playingSample: boolean;
   items: Record<string, FreePreview>;
   /** In-memory only: preview key currently showing "What held you back?" chips. */
   dismissReasonPromptKey: string | null;
@@ -95,6 +96,7 @@ interface FreePreviewState {
 export const useFreePreviewStore = createWithEqualityFn<FreePreviewState>()(
   set => ({
     items: read(),
+    playingSample: false,
     dismissReasonPromptKey: null,
     save: item =>
       set(state => {

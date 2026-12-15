@@ -57,7 +57,12 @@ declare module '@shared-types/app' {
     | 'home_download_only_clicked'
     | 'download_handoff_shown'
     | 'download_handoff_clicked'
-    | 'download_handoff_dismissed';
+    | 'download_handoff_dismissed'
+    | 'preview_sample_eligible'
+    | 'preview_sample_started'
+    | 'preview_sample_watched'
+    | 'preview_sample_card_clicked'
+    | 'preview_sample_player_clicked';
 
   /**
    * The one-tap answer to "What held you back?" after the free-preview offer
