@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "Sulih suara tidak bisa dihentikan. Coba lagi.",
     "cancelTranslationFailedPlain": "Terjemahan tidak bisa dihentikan. Coba lagi.",
     "cancelSummaryFailedPlain": "Ringkasan tidak bisa dihentikan. Coba lagi.",
+    "translationRefused": "Penyedia menolak permintaan subtitel ini. Percobaan ulang otomatis dihentikan.",
     "translationIncomplete": "Beberapa baris tidak berhasil diterjemahkan. Terjemahan belum lengkap. Coba lagi."
   },
   "input": {

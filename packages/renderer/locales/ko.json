@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "더빙을 멈추지 못했어요. 다시 시도해 주세요.",
     "cancelTranslationFailedPlain": "번역을 멈추지 못했어요. 다시 시도해 주세요.",
     "cancelSummaryFailedPlain": "요약을 멈추지 못했어요. 다시 시도해 주세요.",
+    "translationRefused": "AI 제공업체가 이 자막 요청을 거절해 자동 재시도를 중단했어요.",
     "translationIncomplete": "일부 문장을 번역하지 못해 번역이 끝나지 않았어요. 다시 시도해 주세요."
   },
   "input": {

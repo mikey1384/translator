@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "No se pudo detener el doblaje. Vuelve a intentarlo.",
     "cancelTranslationFailedPlain": "No se pudo detener la traducción. Vuelve a intentarlo.",
     "cancelSummaryFailedPlain": "No se pudo detener el resumen. Vuelve a intentarlo.",
+    "translationRefused": "El proveedor rechazó esta solicitud de subtítulos. Se detuvieron los reintentos automáticos.",
     "translationIncomplete": "No se pudieron traducir algunas líneas. La traducción está incompleta. Inténtalo de nuevo."
   },
   "input": {

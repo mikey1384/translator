@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Couldn't stop dubbing. Try again.",
     "cancelTranslationFailedPlain": "Couldn't stop translating. Try again.",
     "cancelSummaryFailedPlain": "Couldn't stop the summary. Try again.",
+    "translationRefused": "The provider declined this subtitle request. Automatic retries stopped.",
     "translationIncomplete": "Some lines could not be translated. The translation is incomplete. Try again."
   },
   "input": {

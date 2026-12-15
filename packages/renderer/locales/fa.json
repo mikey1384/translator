@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "دوبله متوقف نشد. دوباره امتحان کنید.",
     "cancelTranslationFailedPlain": "ترجمه متوقف نشد. دوباره امتحان کنید.",
     "cancelSummaryFailedPlain": "خلاصه متوقف نشد. دوباره امتحان کنید.",
+    "translationRefused": "ارائه‌دهنده این درخواست زیرنویس را رد کرد. تلاش‌های مجدد خودکار متوقف شد.",
     "translationIncomplete": "برخی خطوط ترجمه نشدند. ترجمه ناقص است. دوباره تلاش کنید."
   },
   "input": {

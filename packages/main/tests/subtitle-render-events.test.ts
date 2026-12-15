@@ -333,3 +333,45 @@ test('text edits discard stored word timings instead of rendering stale karaoke'
 
   assert.equal(edited.words, undefined);
 });
+
+test('20 and 40 ms replies remain visible across both turns in the burned video', () => {
+  for (const [ms, reply] of [
+    [20, '다시 말하자면-'],
+    [40, '네.'],
+  ] as const) {
+    const boundary = ms / 1000;
+    const segments = [
+      {
+        id: 'a',
+        index: 1,
+        start: 0,
+        end: boundary,
+        original: 'A',
+        translation: reply,
+        words: [{ word: 'A', start: 0, end: boundary }],
+      },
+      {
+        id: 'b',
+        index: 2,
+        start: boundary,
+        end: 1,
+        original: 'B',
+        translation: '좋아요.',
+        words: [{ word: 'B', start: 0, end: 1 - boundary }],
+      },
+    ];
+    const events = generateSubtitleEvents({
+      segments,
+      outputMode: 'translation',
+      videoDuration: 1,
+      operationId: 'short-turn',
+    });
+    assert.deepEqual(
+      events.map(e => [e.timeMs, e.state.text]),
+      [
+        [0, '– ' + reply + '\n– 좋아요.'],
+        [1000, ''],
+      ]
+    );
+  }
+});

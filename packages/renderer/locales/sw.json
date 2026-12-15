@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Imeshindwa kusimamisha uwekaji sauti. Jaribu tena.",
     "cancelTranslationFailedPlain": "Imeshindwa kusimamisha tafsiri. Jaribu tena.",
     "cancelSummaryFailedPlain": "Imeshindwa kusimamisha muhtasari. Jaribu tena.",
+    "translationRefused": "Mtoa huduma amekataa ombi hili la manukuu. Majaribio ya kiotomatiki yamesimamishwa.",
     "translationIncomplete": "Baadhi ya mistari haikuweza kutafsiriwa. Tafsiri haijakamilika. Jaribu tena."
   },
   "input": {

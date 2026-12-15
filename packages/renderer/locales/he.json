@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "לא הצלחנו לעצור את הדיבוב. נסו שוב.",
     "cancelTranslationFailedPlain": "לא הצלחנו לעצור את התרגום. נסו שוב.",
     "cancelSummaryFailedPlain": "לא הצלחנו לעצור את הסיכום. נסו שוב.",
+    "translationRefused": "הספק דחה את בקשת הכתוביות הזו. הניסיונות החוזרים האוטומטיים הופסקו.",
     "translationIncomplete": "לא ניתן היה לתרגם חלק מהשורות. התרגום אינו שלם. יש לנסות שוב."
   },
   "input": {

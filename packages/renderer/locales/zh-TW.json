@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "無法停止配音，請再試一次。",
     "cancelTranslationFailedPlain": "無法停止翻譯，請再試一次。",
     "cancelSummaryFailedPlain": "無法停止摘要，請再試一次。",
+    "translationRefused": "服務供應商拒絕了這項字幕請求，已停止自動重試。",
     "translationIncomplete": "部分字幕無法翻譯，翻譯尚未完成。請重試。"
   },
   "input": {

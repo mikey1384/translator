@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "Nie udało się zatrzymać dubbingu. Spróbuj ponownie.",
     "cancelTranslationFailedPlain": "Nie udało się zatrzymać tłumaczenia. Spróbuj ponownie.",
     "cancelSummaryFailedPlain": "Nie udało się zatrzymać podsumowania. Spróbuj ponownie.",
+    "translationRefused": "Dostawca odrzucił to żądanie dotyczące napisów. Automatyczne ponawianie prób zostało zatrzymane.",
     "translationIncomplete": "Nie udało się przetłumaczyć niektórych wierszy. Tłumaczenie jest niekompletne. Spróbuj ponownie."
   },
   "input": {

@@ -366,7 +366,9 @@ test('new partial draft text cannot retain an old-language review checkpoint', a
   }));
   respond = async ({ ids }) => {
     if (ids.length > 2 || ids.some(id => id > 2)) throw credits();
-    return text(ids);
+    return ids
+      .map(id => `@@SUB_LINE@@ ${id}: ${cues[id - 1].original} ||| 번역 ${id}`)
+      .join('\n');
   };
   await assert.rejects(
     run({ inputSegments: input, targetLanguage: 'Korean' }),
@@ -381,7 +383,9 @@ test('new partial draft text cannot retain an old-language review checkpoint', a
 test('quality drafts retain current-language pending review after later credit refusal', async () => {
   respond = async ({ ids }) => {
     if (ids.length > 2 || ids.some(id => id > 2)) throw credits();
-    return text(ids);
+    return ids
+      .map(id => `@@SUB_LINE@@ ${id}: ${cues[id - 1].original} ||| 번역 ${id}`)
+      .join('\n');
   };
   let partial;
   await assert.rejects(

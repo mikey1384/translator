@@ -1,5 +1,10 @@
 import {
+  checkTranslationText,
+  TranslationRefusalError,
+} from './translation-refusal.js';
+import {
   completeTranslationCoverage,
+  isKoreanTarget,
   parseTranslationLines,
 } from './translation-coverage.js';
 import log from 'electron-log';
@@ -68,7 +73,6 @@ function normaliseErrorMessage(error: any): string {
     typeof (error?.cause as any)?.name === 'string'
       ? (error.cause as any).name
       : '',
-    typeof error?.stack === 'string' ? error.stack : '',
   ];
   return parts.filter(Boolean).join(' ').toLowerCase();
 }
@@ -164,29 +168,31 @@ export async function translateBatch({
 
   const beforeList = batch.contextBefore || [];
   const afterList = batch.contextAfter || [];
-  const beforeCtx = beforeList
-    .map((segment, i) =>
-      formatLine(
-        batch.startIndex - (beforeList.length - i) + 1,
-        segment.original ?? ''
-      )
-    )
-    .join('\n');
-  const afterCtx = afterList
-    .map((segment, i) =>
-      formatLine(batch.endIndex + i + 1, segment.original ?? '')
-    )
-    .join('\n');
+  const prose = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const beforeCtx = beforeList.map(s => prose(s.original ?? '')).join(' ');
+  const afterCtx = afterList.map(s => prose(s.original ?? '')).join(' ');
+  const korean = isKoreanTarget(targetLang);
+  const style = korean
+    ? `Copy each original exactly before the ||| separator, excluding the duration tag. Translate only that original after the separator. Write concise, idiomatic Korean subtitles. Preserve intent, intensity, names, numbers, humor and the speaker's level of formality. Omit stutters within a cue. Use natural Korean for brief replies (Mm-hmm → 네 or 음). Aim for 12 non-space characters per second and at most 48 characters. Address officials as 의원님 or 위원장님 only when established by context. Preserve questions as questions and replies as replies. Never anticipate the next speaker. Translate sentence fragments as fragments, leaving their continuation for its own ID.`
+    : `If unsure, prefer literal over creative. Use a polite/formal register unless clearly conversational.`;
 
+  const output = korean
+    ? '<exact original without duration> ||| <Korean translation>'
+    : '<translation>';
   const toTranslate = batch.segments
     .map((segment, idx) =>
-      formatLine(batch.startIndex + idx + 1, segment.original ?? '')
+      formatLine(
+        batch.startIndex + idx + 1,
+        (korean && segment.end > segment.start
+          ? '[' + (segment.end - segment.start).toFixed(2) + 's] '
+          : '') + prose(segment.original ?? '')
+      )
     )
     .join('\n');
 
   const SYSTEM_PROMPT = `You are a subtitle translator. Output exactly ${
     batch.segments.length
-  } lines, each formatted as @@SUB_LINE@@ <ABS_NUMBER>: <text>. Do not add any commentary, headers, or extra lines. Do not translate or alter any CTX sections.`;
+  } lines, each formatted as @@SUB_LINE@@ <ABS_NUMBER>: ${output}. Do not add any commentary, headers, or extra lines. Only translate numbered target lines. Do not output context or duration labels.`;
 
   const combinedPrompt = `
 You are a professional subtitle translator. Translate the following subtitles into natural, fluent ${targetLang}.
@@ -203,13 +209,12 @@ ${afterCtx || '(none)'}
 Instructions:
 - Translate EACH listed line individually, preserving the line order.
 - Never skip, omit, or merge lines.
-- Always finish translating the given line and do NOT defer to the next line.
-- If unsure, prefer literal over creative.
-- Use a polite/formal register unless clearly conversational.
+- Keep each translation attached to its own ID. Never move content between IDs. Stop at ID ${batch.startIndex + batch.segments.length}.
+- ${style}
 
 Output format (exactly ${batch.segments.length} lines):
 - Prefix every line with "@@SUB_LINE@@ <ABS_NUMBER>: ".
-  Example: @@SUB_LINE@@ ${batch.startIndex + 1}: <your translation here>
+  Example: @@SUB_LINE@@ ${batch.startIndex + 1}: ${output}
   Use the exact ABS_NUMBER shown above. No extra commentary.
 `;
 
@@ -235,20 +240,22 @@ Output format (exactly ${batch.segments.length} lines):
         segments: batch.segments,
         startIndex: batch.startIndex,
         draft: res,
+        requireSourceEcho: korean,
+        targetLang,
         signal,
         repair: async missing => {
           log.info(
-            `[${operationId}] Repairing ${missing.length} missing translation cues`
+            `[${operationId}] Rechecking ${missing.length} translation cues`
           );
           return callAIModel({
             messages: [
               {
                 role: 'system',
-                content: `You are a subtitle translator. Output exactly ${missing.length} lines in the format @@SUB_LINE@@ <ABS_NUMBER>: <translation>. Use every given number exactly once. No commentary.`,
+                content: `You are a subtitle translator. Output exactly ${missing.length} lines in the format @@SUB_LINE@@ <ABS_NUMBER>: ${output}. Use every given number exactly once. No commentary.`,
               },
               {
                 role: 'user',
-                content: `Translate ONLY these lines into natural ${targetLang}. Do not omit or merge lines.\n${missing.map(m => formatLine(m.id, m.original)).join('\n')}`,
+                content: `Translate ONLY these lines into natural ${targetLang}. Do not omit or merge lines. ${style}\n${missing.map(m => formatLine(m.id, prose(m.original))).join('\n')}`,
               },
             ],
             model: draftConfig.model,
@@ -275,6 +282,7 @@ Output format (exactly ${batch.segments.length} lines):
         throw err; // Re-throw cancellation errors immediately
       }
 
+      if (err instanceof TranslationRefusalError) throw err;
       // Do not pay for the completed draft again after a repair request fails.
       // The caller preserves it and retries only missing cues.
       if (err?.partialSegments?.some((s: SrtSegment) => s.translation?.trim()))
@@ -334,7 +342,7 @@ Output format (exactly ${batch.segments.length} lines):
       if (
         msg &&
         (msg.includes('timeout') ||
-          msg.includes('rate') ||
+          /\brate[ -]?limit(?:ed|ing)?\b/i.test(msg) ||
           msg.includes('ECONNRESET')) &&
         retryCount < MAX_RETRIES - 1
       ) {
@@ -401,7 +409,7 @@ export async function reviewTranslationBatch({
       end,
       duration, // seconds
       charsOriginal: original.length,
-      charsTranslation: translation.length,
+      charsTranslation: [...translation.replace(/\s/g, '')].length,
     };
   });
 
@@ -481,7 +489,7 @@ RULES:
 - Same text for adjacent duplicate content
 
 OUTPUT ${batch.segments.length} lines:
-@@SUB_LINE@@ ${batch.startIndex + 1}: <translation>
+@@SUB_LINE@@ ${batchItemsWithContext[0]?.index ?? batch.startIndex + 1}: <translation>
 `.trim();
 
   let attempt = 0;
@@ -527,6 +535,7 @@ OUTPUT ${batch.segments.length} lines:
       }
 
       const ids = batchItemsWithContext.map(item => item.index);
+      checkTranslationText(reviewedContent);
       const map = parseTranslationLines(reviewedContent, ids);
       // Review can improve a draft; an empty, omitted or duplicate review line
       // must never erase a valid translation or substitute untranslated source.
@@ -553,6 +562,7 @@ OUTPUT ${batch.segments.length} lines:
         );
         throw error;
       }
+      if (error instanceof TranslationRefusalError) throw error;
       if (
         typeof error?.message === 'string' &&
         error.message === ERROR_CODES.INSUFFICIENT_CREDITS

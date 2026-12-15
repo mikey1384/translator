@@ -106,6 +106,7 @@ export async function extractSubtitlesFromMedia({
 
     const { segments, speechIntervals, transcriptionEngine, detectedLanguage } =
       await transcribePass({
+        groupFragments: true,
         audioPath: audioPath,
         sourceMediaPath: options.sourceMediaPath ?? options.videoPath,
         durableRecoverySeed: options.durableRecoverySeed,
@@ -117,6 +118,7 @@ export async function extractSubtitlesFromMedia({
     markStage('transcribe');
 
     const finalized = await finalizePass({
+      freshTranscript: true,
       segments,
       mediaEndSec: transcriptionEndSec,
       speechIntervals,

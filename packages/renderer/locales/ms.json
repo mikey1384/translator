@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "Alih suara tidak dapat dihentikan. Cuba lagi.",
     "cancelTranslationFailedPlain": "Terjemahan tidak dapat dihentikan. Cuba lagi.",
     "cancelSummaryFailedPlain": "Ringkasan tidak dapat dihentikan. Cuba lagi.",
+    "translationRefused": "Penyedia menolak permintaan sari kata ini. Percubaan semula automatik dihentikan.",
     "translationIncomplete": "Sesetengah baris tidak dapat diterjemahkan. Terjemahan belum lengkap. Cuba lagi."
   },
   "input": {

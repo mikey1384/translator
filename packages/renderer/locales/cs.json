@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "Dabing se nepodařilo zastavit. Zkuste to znovu.",
     "cancelTranslationFailedPlain": "Překlad se nepodařilo zastavit. Zkuste to znovu.",
     "cancelSummaryFailedPlain": "Shrnutí se nepodařilo zastavit. Zkuste to znovu.",
+    "translationRefused": "Poskytovatel tento požadavek na titulky odmítl. Automatické opakování bylo zastaveno.",
     "translationIncomplete": "Některé řádky se nepodařilo přeložit. Překlad není úplný. Zkuste to znovu."
   },
   "input": {

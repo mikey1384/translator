@@ -295,6 +295,18 @@ export function classifyError(
   const task = options.task ?? 'other';
   const text = textOf(input);
 
+  if (text === '__i18n__:errors.translationRefused') {
+    return build(task, text, {
+      kind: 'server',
+      code: 'translation-refused',
+      i18nKey: 'errors.translationRefused',
+      defaultText:
+        'The provider declined this subtitle request. Automatic retries stopped.',
+      retryable: false,
+      report: 'none',
+    });
+  }
+
   if (text === '__i18n__:errors.translationIncomplete') {
     return build(task, text, {
       kind: 'server',

@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "ڈبنگ نہیں رک سکی۔ دوبارہ کوشش کریں۔",
     "cancelTranslationFailedPlain": "ترجمہ نہیں رک سکا۔ دوبارہ کوشش کریں۔",
     "cancelSummaryFailedPlain": "خلاصہ نہیں رک سکا۔ دوبارہ کوشش کریں۔",
+    "translationRefused": "فراہم کنندہ نے سب ٹائٹلز کی یہ درخواست مسترد کر دی۔ خودکار طور پر دوبارہ کوشش روک دی گئی ہے۔",
     "translationIncomplete": "کچھ سطروں کا ترجمہ نہیں ہو سکا۔ ترجمہ نامکمل ہے۔ دوبارہ کوشش کریں۔"
   },
   "input": {

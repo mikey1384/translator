@@ -1,3 +1,4 @@
+import { groupTranscriptFragments } from '../transcript-readability.js';
 import { FFmpegContext } from '../../ffmpeg-runner.js';
 import { GenerateProgressCallback, SrtSegment } from '@shared-types/app';
 import path from 'path';
@@ -33,6 +34,7 @@ import { describeTaskFailure } from '../../../utils/task-failure.js';
  * a clear error.
  */
 export async function transcribePass({
+  groupFragments = false,
   audioPath,
   sourceMediaPath,
   durableRecoverySeed,
@@ -41,6 +43,7 @@ export async function transcribePass({
   operationId,
   signal,
 }: {
+  groupFragments?: boolean;
   audioPath: string;
   sourceMediaPath?: string;
   durableRecoverySeed?: string;
@@ -107,11 +110,17 @@ export async function transcribePass({
       detectedLanguage?: string;
     }> => {
       const segments = (result?.segments || []) as Array<{
+        speaker_id?: string;
         id: number;
         start: number;
         end: number;
         text: string;
-        words?: Array<{ word: string; start: number; end: number }>;
+        words?: Array<{
+          word?: string;
+          text?: string;
+          start: number;
+          end: number;
+        }>;
       }>;
 
       const srtSegments: SrtSegment[] = segments.map((seg, idx) => ({
@@ -120,10 +129,14 @@ export async function transcribePass({
         start: seg.start,
         end: seg.end,
         original: seg.text?.trim() || '',
-        words: rebaseWordTimingsToSegment(seg.words, seg.start, seg.end),
+        words: rebaseWordTimingsToSegment(
+          seg.words?.map(w => ({ ...w, word: w.word ?? w.text ?? '' })),
+          seg.start,
+          seg.end
+        ),
       }));
 
-      const cleaned = srtSegments
+      const ordered = srtSegments
         .filter(s => (s.original ?? '').trim() !== '')
         .sort((a, b) => a.start - b.start)
         .map((s, i) => ({
@@ -132,6 +145,14 @@ export async function transcribePass({
           original: (s.original ?? '').replace(/\s{2,}/g, ' ').trim(),
         }));
 
+      const cleaned = groupFragments
+        ? groupTranscriptFragments(
+            ordered,
+            new Map(
+              srtSegments.map((s, i) => [s.id, segments[i].speaker_id ?? ''])
+            )
+          )
+        : ordered;
       const finalSrt = buildSrt({ segments: cleaned, mode: 'original' });
       await fsp.writeFile(
         path.join(tempDir, `${operationId}_final.srt`),

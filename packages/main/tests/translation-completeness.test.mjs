@@ -77,7 +77,10 @@ const set = (...values) => {
 };
 
 test('real draft entry point repairs omissions with standard mode and only requests absent cues', async () => {
-  set('@@SUB_LINE@@ 1: 하나\n@@SUB_LINE@@ 3: 셋', '@@SUB_LINE@@ 2: 둘');
+  set(
+    '@@SUB_LINE@@ 1: Source 1 ||| 하나\n@@SUB_LINE@@ 3: Source 3 ||| 셋',
+    '@@SUB_LINE@@ 2: Source 2 ||| 둘'
+  );
   const result = await translateBatch(options);
   assert.deepEqual(
     result.map(s => s.translation),
@@ -95,7 +98,7 @@ test('real draft entry point does not swallow provider errors or replace failed 
   set(failure);
   await assert.rejects(translateBatch(options), error => error === failure);
   assert.equal(calls.length, 1);
-  set('@@SUB_LINE@@ 1: 하나', '', '');
+  set('@@SUB_LINE@@ 1: Source 1 ||| 하나', '', '');
   await assert.rejects(translateBatch(options), /translationIncomplete/);
   assert.equal(calls.length, 3);
 });
@@ -116,4 +119,88 @@ test('review cannot erase translations with blank or duplicate lines', async () 
     result.map(s => s.translation),
     ['하나', '둘', '개선']
   );
+});
+
+test('Korean draft checks the echoed source and selectively rechecks a shifted answer using the draft model', async () => {
+  const src = ['Does it work?', 'Yes.', 'Thanks.'];
+  const batch = {
+    ...options.batch,
+    contextAfter: [{ original: 'This is context.' }],
+    segments: segments.map((s, i) => ({ ...s, original: src[i] })),
+  };
+  set(
+    '@@SUB_LINE@@ 1: Does it work? ||| 네.\n@@SUB_LINE@@ 2: Thanks. ||| 감사합니다.\n@@SUB_LINE@@ 3: Thanks. ||| 고마워요.',
+    '@@SUB_LINE@@ 1: Does it work? ||| 작동합니까?\n@@SUB_LINE@@ 2: Yes. ||| 네.'
+  );
+  const result = await translateBatch({
+    ...options,
+    batch,
+    targetLang: 'ko-KR',
+  });
+  assert.deepEqual(
+    result.map(x => x.translation),
+    ['작동합니까?', '네.', '고마워요.']
+  );
+  assert.equal(calls.length, 2);
+  assert.doesNotMatch(calls[0].messages[1].content, /Line 4:/);
+  assert.doesNotMatch(calls[1].messages[1].content, /Line 3:/);
+  assert.equal(calls[1].model, 'light-draft-model');
+});
+test('mismatched echoes cannot become successful by exhausting repairs', async () => {
+  const wrong = '@@SUB_LINE@@ 1: wrong ||| 네.';
+  set(wrong, wrong, wrong);
+  await assert.rejects(translateBatch(options), /translationIncomplete/);
+  assert.equal(calls.length, 3);
+});
+test('unrelated generate error is not a rate limit', async () => {
+  set(new Error('Failed to generate'));
+  await assert.rejects(translateBatch(options), /Failed to generate/);
+  assert.equal(calls.length, 1);
+});
+
+test('a provider refusal stops draft, repair and review without exposing its explanation', async () => {
+  const refusal =
+    'I’m not going to output the 40 lines in that format. Private reason.';
+  const expected = {
+    name: 'TranslationRefusalError',
+    message: '__i18n__:errors.translationRefused',
+  };
+  set(refusal);
+  await assert.rejects(translateBatch(options), expected);
+  assert.equal(calls.length, 1);
+  set('@@SUB_LINE@@ 1: Source 1 ||| 하나', "Sorry, I can't translate this.");
+  await assert.rejects(translateBatch(options), error => {
+    assert.equal(error.name, expected.name);
+    assert.deepEqual(
+      error.partialSegments.map(s => s.translation),
+      ['하나', '', '']
+    );
+    return true;
+  });
+  assert.equal(calls.length, 2);
+  set(refusal);
+  await assert.rejects(
+    reviewTranslationBatch({
+      batch: {
+        ...options.batch,
+        segments: segments.map(s => ({ ...s, translation: '초안' })),
+        targetLang: 'Korean',
+      },
+      operationId: 'review-refusal',
+      initialReviewConfig: { model: 'review-model' },
+    }),
+    expected
+  );
+  assert.equal(calls.length, 1);
+});
+
+test('numbered dialogue can contain refusal language', async () => {
+  set(
+    segments
+      .map(s => '@@SUB_LINE@@ ' + s.index + ': I cannot comply.')
+      .join('\n')
+  );
+  const result = await translateBatch({ ...options, targetLang: 'English' });
+  assert.equal(result[0].translation, 'I cannot comply.');
+  assert.equal(calls.length, 1);
 });

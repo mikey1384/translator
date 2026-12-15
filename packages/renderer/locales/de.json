@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Die Synchronfassung ließ sich nicht abbrechen. Versuch es noch mal.",
     "cancelTranslationFailedPlain": "Die Übersetzung ließ sich nicht abbrechen. Versuch es noch mal.",
     "cancelSummaryFailedPlain": "Die Zusammenfassung ließ sich nicht abbrechen. Versuch es noch mal.",
+    "translationRefused": "Der Anbieter hat diese Untertitelanfrage abgelehnt. Automatische Wiederholungsversuche wurden gestoppt.",
     "translationIncomplete": "Einige Zeilen konnten nicht übersetzt werden. Die Übersetzung ist unvollständig. Versuche es erneut."
   },
   "input": {

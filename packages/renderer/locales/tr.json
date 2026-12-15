@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Seslendirme durdurulamadı. Yeniden deneyin.",
     "cancelTranslationFailedPlain": "Çeviri durdurulamadı. Yeniden deneyin.",
     "cancelSummaryFailedPlain": "Özet durdurulamadı. Yeniden deneyin.",
+    "translationRefused": "Sağlayıcı bu altyazı isteğini reddetti. Otomatik yeniden denemeler durduruldu.",
     "translationIncomplete": "Bazı satırlar çevrilemedi. Çeviri tamamlanmadı. Yeniden deneyin."
   },
   "input": {

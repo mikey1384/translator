@@ -18,7 +18,10 @@ globalThis.__pipelineModel = async options => {
   const ids = [...source.matchAll(/^Line (\d+):/gm)].map(x => Number(x[1]));
   return ids
     .filter(id => !omit || id !== 7)
-    .map(id => `@@SUB_LINE@@ ${id}: 번역 ${id}`)
+    .map(
+      id =>
+        `@@SUB_LINE@@ ${id}: First line ${id} Second line ${id} ||| 번역 ${id}`
+    )
     .join('\n');
 };
 const output = await build({
@@ -95,7 +98,7 @@ test('the full production pipeline batches text once and preserves multiline sou
     assert.deepEqual(s.sourceCueIds, cues[i].sourceCueIds);
     assert.equal(s.translation, `번역 ${i + 1}`);
   }
-  assert.match(calls[0].messages.at(-1).content, /First line 1\nSecond line 1/);
+  assert.match(calls[0].messages.at(-1).content, /Line 1: \[3\.00s\] First line 1 Second line 1/);
   for (const update of progress.filter(p => p.partialSegments)) {
     assert.equal(update.partialSegments[0].id, cues[0].id);
     assert.equal(update.partialSegments[0].original, cues[0].original);

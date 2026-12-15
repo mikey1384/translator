@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "吹き替えを中止できませんでした。もう一度お試しください。",
     "cancelTranslationFailedPlain": "翻訳を中止できませんでした。もう一度お試しください。",
     "cancelSummaryFailedPlain": "要約を中止できませんでした。もう一度お試しください。",
+    "translationRefused": "プロバイダーがこの字幕リクエストを拒否したため、自動再試行を停止しました。",
     "translationIncomplete": "翻訳できなかった行があります。翻訳は未完了です。もう一度お試しください。"
   },
   "input": {

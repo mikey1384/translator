@@ -5,7 +5,7 @@ import type {
   SubtitleRenderEvent,
   SubtitleRenderState,
 } from '@shared-types/app';
-import { cueText } from '../../../shared/helpers/index.js';
+import { displayCueText } from '../../../shared/helpers/display-cue-text.js';
 import { buildCueTimeline } from '../../../shared/helpers/subtitle-cue-timeline.js';
 
 const ms = (sec: number) => Math.round(sec * 1000);
@@ -75,7 +75,7 @@ export function generateSubtitleEvents({
   let previousEnd = -1;
   let previousText = '';
   for (const span of spans) {
-    const text = cueText(segments[span.cueIndex], outputMode);
+    const text = displayCueText(segments, span.cueIndex, outputMode);
     // Back-to-back cues with the same text read as one line.
     if (span.start === previousEnd && text === previousText) {
       events.pop();

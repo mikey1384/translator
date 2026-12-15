@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Kon nie die oorklanking stop nie. Probeer weer.",
     "cancelTranslationFailedPlain": "Kon nie die vertaling stop nie. Probeer weer.",
     "cancelSummaryFailedPlain": "Kon nie die opsomming stop nie. Probeer weer.",
+    "translationRefused": "Die verskaffer het hierdie onderskrifversoek geweier. Outomatiese herpogings is gestaak.",
     "translationIncomplete": "Party reëls kon nie vertaal word nie. Die vertaling is onvolledig. Probeer weer."
   },
   "input": {

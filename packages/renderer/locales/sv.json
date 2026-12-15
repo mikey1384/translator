@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Det gick inte att avbryta dubbningen. Försök igen.",
     "cancelTranslationFailedPlain": "Det gick inte att avbryta översättningen. Försök igen.",
     "cancelSummaryFailedPlain": "Det gick inte att avbryta sammanfattningen. Försök igen.",
+    "translationRefused": "Leverantören avvisade denna begäran om undertexter. Automatiska återförsök har stoppats.",
     "translationIncomplete": "Vissa rader kunde inte översättas. Översättningen är ofullständig. Försök igen."
   },
   "input": {

@@ -69,10 +69,7 @@ test('immutable sub-minimum cue timing reports excessive speed as a warning', ()
   assert.equal(result.passed, true);
   assert.equal(result.error_count, 0);
   assert.equal(result.warning_code_counts.duration_too_short, 1);
-  assert.equal(
-    result.warning_code_counts.reading_speed_timing_constrained,
-    1
-  );
+  assert.equal(result.warning_code_counts.reading_speed_timing_constrained, 1);
   assert.equal(result.error_code_counts.reading_speed_excessive, undefined);
 });
 
@@ -272,4 +269,14 @@ test('validation bounds issue details while retaining exact totals and correctio
     result.total_issue_count - result.issues.length
   );
   assert.ok(result.issues.every(item => item.severity === 'error'));
+});
+test('Korean locale aliases trigger untranslated-text checks', () => {
+  const source = 'An English sentence copied without any translation.';
+  for (const targetLanguage of ['ko', 'ko-KR', 'ko_KR', 'Korean', '한국어']) {
+    const v = validateSubtitleSegments(
+      [{ id: 'a', start: 0, end: 5, source, translation: source }],
+      { targetLanguage }
+    );
+    assert(v.issues.some(x => x.code === 'suspicious_untranslated_text'));
+  }
 });

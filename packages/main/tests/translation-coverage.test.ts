@@ -126,3 +126,30 @@ test('cancellation retains already-paid draft and repair responses without repor
     assert.equal(repairCalls, cancelDuringRepair ? 1 : 0);
   }
 });
+test('wrapped Korean numeric ranges cannot overwrite an explicit cue', () => {
+  const parsed = parseTranslationLines(
+    '@@SUB_LINE@@ 2: 안녕하세요.\n@@SUB_LINE@@ 5: 곧 시작.\n2-3분 걸립니다.',
+    [2, 5]
+  );
+  assert.equal(parsed.get(2), '안녕하세요.');
+  assert.equal(parsed.get(5), '곧 시작.\n2-3분 걸립니다.');
+  assert.equal(parseTranslationLines('2: plain', [2]).get(2), 'plain');
+});
+
+test('detects structured refusals even when completion text is empty', async () => {
+  const { checkTranslationCompletion } =
+    await import('../services/subtitle-processing/translation-refusal.js');
+  for (const result of [
+    { choices: [{ message: { refusal: 'private' } }] },
+    { choices: [{ finish_reason: 'content_filter' }] },
+    { output: [{ content: [{ type: 'refusal' }] }] },
+    { stop_reason: 'refusal' },
+  ])
+    assert.throws(() => checkTranslationCompletion(result), {
+      name: 'TranslationRefusalError',
+      message: '__i18n__:errors.translationRefused',
+    });
+  checkTranslationCompletion({
+    choices: [{ message: { refusal: null, content: 'normal' } }],
+  });
+});

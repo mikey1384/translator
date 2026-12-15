@@ -1,3 +1,4 @@
+import { easeTranscriptTiming } from '../transcript-readability.js';
 import { GenerateProgressCallback, SrtSegment } from '@shared-types/app';
 import { FileManager } from '../../file-manager.js';
 import { GenerateSubtitlesFullResult } from '../types.js';
@@ -182,6 +183,7 @@ export async function finalizePass({
   segments,
   speechIntervals,
   progressCallback,
+  freshTranscript = false,
   preserveTimings = false,
   mediaEndSec,
 }: {
@@ -190,6 +192,7 @@ export async function finalizePass({
   fileManager: FileManager;
   progressCallback?: GenerateProgressCallback;
   operationId?: string;
+  freshTranscript?: boolean;
   preserveTimings?: boolean;
   mediaEndSec?: number;
 }): Promise<GenerateSubtitlesFullResult> {
@@ -199,10 +202,14 @@ export async function finalizePass({
     phaseKey: 'finalize',
   });
 
-  const items = preserveTimings
+  const normalized = preserveTimings
     ? ((segments ?? []) as SrtSegment[]).map(segment => ({ ...segment }))
     : normalizeSubtitleSegments((segments ?? []) as SrtSegment[], mediaEndSec);
 
+  const items =
+    freshTranscript && !preserveTimings
+      ? easeTranscriptTiming(normalized)
+      : normalized;
   const finalSrtContent = buildSrt({ segments: items, mode: 'dual' });
 
   // Both consumers return the SRT in their IPC result and persist it in the

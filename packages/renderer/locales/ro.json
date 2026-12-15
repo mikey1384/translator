@@ -181,6 +181,7 @@
     "cancelDubbingFailedPlain": "Dublarea nu a putut fi oprită. Încearcă din nou.",
     "cancelTranslationFailedPlain": "Traducerea nu a putut fi oprită. Încearcă din nou.",
     "cancelSummaryFailedPlain": "Rezumatul nu a putut fi oprit. Încearcă din nou.",
+    "translationRefused": "Furnizorul a refuzat această solicitare de subtitrare. Reîncercările automate au fost oprite.",
     "translationIncomplete": "Unele rânduri nu au putut fi traduse. Traducerea este incompletă. Încearcă din nou."
   },
   "input": {

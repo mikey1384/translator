@@ -225,3 +225,13 @@ test('a disconnected transcription offers localized recovery without exposing th
   assert.match(error.defaultText, /same file/);
   assert.doesNotMatch(error.defaultText, /abc123/);
 });
+
+test('a provider refusal is localized without suggesting an automatic retry', () => {
+  const failure = classifyError(
+    "Error invoking remote method 'translate-subtitles': Error: __i18n__:errors.translationRefused",
+    { task: 'translation' }
+  );
+  assert.equal(failure.i18nKey, 'errors.translationRefused');
+  assert.equal(failure.retryable, false);
+  assert.equal(failure.report, 'none');
+});

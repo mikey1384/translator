@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "Không dừng được lồng tiếng. Hãy thử lại.",
     "cancelTranslationFailedPlain": "Không dừng được việc dịch. Hãy thử lại.",
     "cancelSummaryFailedPlain": "Không dừng được việc tóm tắt. Hãy thử lại.",
+    "translationRefused": "Nhà cung cấp đã từ chối yêu cầu phụ đề này. Đã dừng tự động thử lại.",
     "translationIncomplete": "Một số dòng chưa được dịch. Bản dịch chưa hoàn tất. Hãy thử lại."
   },
   "input": {

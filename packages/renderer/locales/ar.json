@@ -182,6 +182,7 @@
     "cancelDubbingFailedPlain": "تعذّر إيقاف الدبلجة. حاول مرة أخرى.",
     "cancelTranslationFailedPlain": "تعذّر إيقاف الترجمة. حاول مرة أخرى.",
     "cancelSummaryFailedPlain": "تعذّر إيقاف الملخص. حاول مرة أخرى.",
+    "translationRefused": "رفض مزوّد الخدمة طلب الترجمة هذا. توقفت إعادة المحاولة تلقائيًا.",
     "translationIncomplete": "تعذّرت ترجمة بعض الأسطر. الترجمة غير مكتملة. حاول مجددًا."
   },
   "input": {

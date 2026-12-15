@@ -431,7 +431,9 @@ export function validateSubtitleSegments(
       seenText.set(duplicateKey, segment.id);
     }
 
-    if (/korean/i.test(String(targetLanguage || ''))) {
+    if (
+      /^(?:ko(?:[-_].*)?|korean|한국어)$/i.test(String(targetLanguage || ''))
+    ) {
       const latinWords = text.match(LATIN_WORD) || [];
       const sourceLatinWords = new Set(
         (source.match(LATIN_WORD) || []).map(word => word.toLocaleLowerCase())

@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "Nem sikerült leállítani a szinkront. Próbáld újra.",
     "cancelTranslationFailedPlain": "Nem sikerült leállítani a fordítást. Próbáld újra.",
     "cancelSummaryFailedPlain": "Nem sikerült leállítani az összefoglalót. Próbáld újra.",
+    "translationRefused": "A szolgáltató elutasította ezt a feliratkérést. Az automatikus újrapróbálkozások leálltak.",
     "translationIncomplete": "Néhány sort nem sikerült lefordítani. A fordítás hiányos. Próbálja újra."
   },
   "input": {

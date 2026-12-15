@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Eftersynkroniseringen kunne ikke stoppes. Prøv igen.",
     "cancelTranslationFailedPlain": "Oversættelsen kunne ikke stoppes. Prøv igen.",
     "cancelSummaryFailedPlain": "Resuméet kunne ikke stoppes. Prøv igen.",
+    "translationRefused": "Udbyderen afviste denne anmodning om undertekster. Automatiske genforsøg er stoppet.",
     "translationIncomplete": "Nogle linjer kunne ikke oversættes. Oversættelsen er ufuldstændig. Prøv igen."
   },
   "input": {

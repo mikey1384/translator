@@ -48,7 +48,7 @@ import {
 import { resolveSubtitleRenderFrame } from '../../../shared/helpers/subtitle-render-spec';
 import type { SubtitleDisplayMode } from '@shared-types/app';
 
-import { cueText } from '../../../shared/helpers';
+import { displayCueText } from '../../../shared/helpers/display-cue-text';
 import { findActiveCueIndex } from '../../../shared/helpers/subtitle-cue-timeline';
 
 declare global {
@@ -63,11 +63,11 @@ interface IconProps {
 }
 
 /** The cue on screen at `t`, by the rule the burned-in export uses too. */
-function activeSegmentAt(t: number) {
+function activeTextAt(t: number, mode: SubtitleDisplayMode) {
   const { segments, order } = useSubStore.getState();
   const list = order.map(id => segments[id]).filter(Boolean);
   const index = findActiveCueIndex(list, t);
-  return index >= 0 ? list[index] : undefined;
+  return displayCueText(list, index, mode);
 }
 
 const PlayIcon = ({ size = '64px', color = '#fff' }: IconProps) => (
@@ -341,8 +341,7 @@ export default function NativeVideoPlayer({
     const onTime = () => {
       const t = v.currentTime;
       // Resolve current segment via a quick search using current store state
-      const seg = activeSegmentAt(t);
-      const txt = seg ? cueText(seg, subtitleDisplayMode) : '';
+      const txt = activeTextAt(t, subtitleDisplayMode);
       if (txt !== activeSubtitle) {
         if (activeSubtitle) setSubtitleVisible(false);
         setActiveSubtitle(txt);
@@ -360,8 +359,7 @@ export default function NativeVideoPlayer({
     const v = videoRef.current;
     if (!v) return;
     const t = v.currentTime;
-    const seg = activeSegmentAt(t);
-    const nextText = seg ? cueText(seg, subtitleDisplayMode) : '';
+    const nextText = activeTextAt(t, subtitleDisplayMode);
     if (nextText !== activeSubtitle) {
       if (activeSubtitle) setSubtitleVisible(false);
       setActiveSubtitle(nextText);

@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Kan de nasynchronisatie niet stoppen. Probeer het opnieuw.",
     "cancelTranslationFailedPlain": "Kan het vertalen niet stoppen. Probeer het opnieuw.",
     "cancelSummaryFailedPlain": "Kan de samenvatting niet stoppen. Probeer het opnieuw.",
+    "translationRefused": "De aanbieder heeft dit ondertitelverzoek geweigerd. Automatische pogingen zijn gestopt.",
     "translationIncomplete": "Sommige regels konden niet worden vertaald. De vertaling is onvolledig. Probeer het opnieuw."
   },
   "input": {

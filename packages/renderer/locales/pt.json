@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Não foi possível parar a dublagem. Tente de novo.",
     "cancelTranslationFailedPlain": "Não foi possível parar a tradução. Tente de novo.",
     "cancelSummaryFailedPlain": "Não foi possível parar o resumo. Tente de novo.",
+    "translationRefused": "O provedor recusou esta solicitação de legendas. As tentativas automáticas foram interrompidas.",
     "translationIncomplete": "Algumas linhas não foram traduzidas. A tradução está incompleta. Tente de novo."
   },
   "input": {

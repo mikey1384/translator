@@ -1,4 +1,8 @@
 import {
+  checkTranslationCompletion,
+  TranslationRefusalError,
+} from './translation-refusal.js';
+import {
   SubtitleProcessingError,
   isTranslationAdmissionLimitError,
   toAdmissionMarkerError,
@@ -263,6 +267,7 @@ export async function callAIModel({
           // Ignore observer callback errors.
         }
       }
+      if (translationPhase) checkTranslationCompletion(completion);
       const content = extractContentFromCompletion(completion);
 
       if (content && content.trim()) {
@@ -290,6 +295,7 @@ export async function callAIModel({
         throw new DOMException('Operation cancelled', 'AbortError');
       }
 
+      if (error instanceof TranslationRefusalError) throw error;
       // Retry on transient errors (timeouts, rate limits, server errors, connection resets)
       const isTransientStatus =
         !!error?.response && [429, 500, 503].includes(error.response.status);

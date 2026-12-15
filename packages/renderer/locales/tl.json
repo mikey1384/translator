@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Hindi maihinto ang dubbing. Subukan ulit.",
     "cancelTranslationFailedPlain": "Hindi mahinto ang pagsasalin. Subukan ulit.",
     "cancelSummaryFailedPlain": "Hindi mahinto ang buod. Subukan ulit.",
+    "translationRefused": "Tinanggihan ng provider ang kahilingang ito para sa subtitle. Itinigil ang mga awtomatikong muling pagsubok.",
     "translationIncomplete": "May mga linyang hindi naisalin. Hindi kumpleto ang salin. Subukan muli."
   },
   "input": {

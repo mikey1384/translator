@@ -179,6 +179,7 @@
     "cancelDubbingFailedPlain": "หยุดการพากย์เสียงไม่ได้ ลองอีกครั้ง",
     "cancelTranslationFailedPlain": "หยุดการแปลไม่ได้ ลองอีกครั้ง",
     "cancelSummaryFailedPlain": "หยุดการสรุปไม่ได้ ลองอีกครั้ง",
+    "translationRefused": "ผู้ให้บริการปฏิเสธคำขอคำบรรยายนี้ ระบบหยุดลองใหม่โดยอัตโนมัติแล้ว",
     "translationIncomplete": "แปลบางบรรทัดไม่สำเร็จ การแปลยังไม่ครบ โปรดลองอีกครั้ง"
   },
   "input": {

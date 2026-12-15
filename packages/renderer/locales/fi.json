@@ -180,6 +180,7 @@
     "cancelDubbingFailedPlain": "Dubbausta ei voitu keskeyttää. Yritä uudelleen.",
     "cancelTranslationFailedPlain": "Kääntämistä ei voitu keskeyttää. Yritä uudelleen.",
     "cancelSummaryFailedPlain": "Yhteenvetoa ei voitu keskeyttää. Yritä uudelleen.",
+    "translationRefused": "Palveluntarjoaja hylkäsi tämän tekstityspyynnön. Automaattiset uudelleenyritykset lopetettiin.",
     "translationIncomplete": "Joitakin rivejä ei voitu kääntää. Käännös on keskeneräinen. Yritä uudelleen."
   },
   "input": {
