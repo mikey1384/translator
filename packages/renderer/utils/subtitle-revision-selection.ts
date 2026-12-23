@@ -23,6 +23,21 @@ export function subtitleSelectionFingerprint(segments: SrtSegment[]): string {
   );
 }
 
+/**
+ * The app's own translation of a job's subtitles is not an outside edit, so
+ * the job's next stage may replace it. Later edits are still protected.
+ */
+export function acceptTranslatedSelection(
+  selection: Selection | null,
+  segments: SrtSegment[]
+): void {
+  if (!selection || appliedSubtitleSelection !== selection) return;
+  appliedSubtitleSelection = {
+    ...selection,
+    fingerprint: subtitleSelectionFingerprint(segments),
+  };
+}
+
 /** A local SRT is independent. A mounted persistent job must export its selection. */
 export function assertSelectedSubtitleRevisionUnchanged(document: {
   documentGeneration: number;

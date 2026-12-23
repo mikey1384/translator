@@ -714,6 +714,21 @@ async function assertPlannedOutputIsolation(plan, additionalInputPaths = []) {
   }
 }
 
+function assertDistinctCueStarts(segments) {
+  const ordered = [...segments].sort((a, b) => a.start - b.start);
+  const clash = ordered.find(
+    (segment, index) =>
+      index > 0 && segment.start_ms === ordered[index - 1].start_ms
+  );
+  if (!clash) return;
+  const error = new Error(
+    `Two subtitle cues start at the same time; the second is ${clash.id}. Nothing was translated or charged. Merge them or give them different start times, then plan the job again.`
+  );
+  error.code = 'SUBTITLE_START_CLASH';
+  error.suggestedAction = 'plan_job';
+  throw error;
+}
+
 function subtitleSourceSha256(segments) {
   const sourceSnapshot = (Array.isArray(segments) ? segments : []).map(
     segment => ({
@@ -4611,6 +4626,11 @@ export class McpV2Service {
       }
       if (stage.id === 'translation_app') {
         await this.applySessionToApp(job, plan, stage);
+        // The app merges cues that start together, so its result could never
+        // match this job. Stop before the translation is paid for.
+        assertDistinctCueStarts(
+          this.store.getTranslationSession(job.job_id).segments
+        );
         if (!this.isStageStartAllowed(job.job_id, stage)) {
           this.settleSuppressedStageStart(job.job_id, stage);
           return 'blocked';

@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-// @ts-ignore The agent server is plain JavaScript.
+// @ts-expect-error The agent server is plain JavaScript.
 import * as jobStore from '../../agent-server/src/job-store.mjs';
 import { normalizeSubtitleSegments } from '../services/subtitle-processing/pipeline/finalize-pass.js';
 
@@ -31,7 +31,8 @@ test("a finished job keeps the app's own end times and rejects outside edits", a
     { id: 'gap', start: 1, end: 3, source: 'Joined to the next cue.' },
     { id: 'overlap', start: 3.5, end: 7, source: 'Trimmed to the next cue.' },
     { id: 'short', start: 6, end: 7, source: 'Shown for three seconds.' },
-    { id: 'last', start: 20, end: 21, source: 'Left alone.' },
+    { id: 'long', start: 20, end: 24, source: 'A long pause follows.' },
+    { id: 'last', start: 60, end: 61, source: 'Left alone.' },
   ];
   store.initializeTranslationSession(jobId, {
     segments: source,
@@ -49,7 +50,7 @@ test("a finished job keeps the app's own end times and rejects outside edits", a
   );
   assert.deepEqual(
     fromApp.map(cue => cue.end),
-    [3.5, 6, 9, 21]
+    [3.5, 6, 9, 24, 61]
   );
 
   const rejects = (id: string, change: object) =>
@@ -66,7 +67,9 @@ test("a finished job keeps the app's own end times and rejects outside edits", a
   rejects('gap', { end: undefined });
   rejects('gap', { start: 1.5 });
   rejects('gap', { original: 'Someone rewrote this.' });
-  rejects('last', { end: 23 });
+  rejects('short', { end: 20 });
+  rejects('long', { end: 60 });
+  rejects('last', { end: 63 });
   assert.equal(store.getTranslationSession(jobId).segments[0].end, 3);
 
   store.synchronizeTranslationSession(jobId, fromApp);
@@ -77,7 +80,8 @@ test("a finished job keeps the app's own end times and rejects outside edits", a
       [3.5, 3500, 'gap 번역'],
       [6, 6000, 'overlap 번역'],
       [9, 9000, 'short 번역'],
-      [21, 21000, 'last 번역'],
+      [24, 24000, 'long 번역'],
+      [61, 61000, 'last 번역'],
     ]
   );
   assert.equal(

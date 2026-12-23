@@ -1,5 +1,6 @@
 import { executeCueTranslation } from '../utils/translateCue';
 import {
+  acceptTranslatedSelection,
   appliedSubtitleSelection,
   setAppliedSubtitleSelection,
   subtitleSelectionFingerprint,
@@ -2265,6 +2266,11 @@ async function runAgentTranslation(
   };
   useUIStore.getState().setTargetLanguage(language);
   const operationId = `${agentOperationId}-translate`;
+  const jobSelection =
+    appliedSubtitleSelection?.documentGeneration ===
+    subtitles.documentGeneration
+      ? appliedSubtitleSelection
+      : null;
   const result = await executeSrtTranslation({
     segments,
     targetLanguage: language,
@@ -2279,6 +2285,10 @@ async function runAgentTranslation(
     );
   }
   const translated = useSubStore.getState();
+  acceptTranslatedSelection(
+    jobSelection,
+    translated.order.map(id => translated.segments[id])
+  );
   return {
     operationId,
     targetLanguage: language,

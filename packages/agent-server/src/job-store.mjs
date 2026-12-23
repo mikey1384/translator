@@ -490,27 +490,27 @@ function assertProfileShape(profile) {
 }
 
 const APP_MIN_CUE_DISPLAY_SECONDS = 3;
+const APP_JOIN_GAP_SECONDS = 5;
 
 /**
- * End times the app itself may give each cue when it finishes a translation.
- * Its final pass (normalizeSubtitleSegments in the main process) never moves a
- * start, but joins a cue to the next one's start or shows it for three seconds.
- * Any other timing is an outside edit.
+ * The end time the app itself gives each cue when it finishes a translation.
+ * Mirrors normalizeSubtitleSegments in the main process: starts never move, a
+ * short cue is shown for three seconds, overlaps are trimmed, and gaps under
+ * five seconds are joined. Any other timing is an outside edit.
  */
 function appAdjustedCueEnds(segments) {
   const ordered = [...segments].sort((a, b) => a.start - b.start);
   return new Map(
-    ordered.map((segment, index) => {
+    ordered.map(({ id, start, end }, index) => {
       const nextStart = ordered[index + 1]?.start;
-      if (nextStart === undefined || nextStart <= segment.start) {
-        return [segment.id, []];
-      }
-      const minimumEnd = segment.start + APP_MIN_CUE_DISPLAY_SECONDS;
+      if (nextStart === undefined) return [id, end];
+      const adjusted = Math.min(
+        nextStart,
+        Math.max(end, start + APP_MIN_CUE_DISPLAY_SECONDS)
+      );
       return [
-        segment.id,
-        minimumEnd > segment.end && minimumEnd <= nextStart
-          ? [nextStart, minimumEnd]
-          : [nextStart],
+        id,
+        nextStart - adjusted < APP_JOIN_GAP_SECONDS ? nextStart : adjusted,
       ];
     })
   );
@@ -2249,9 +2249,8 @@ export class PersistentJobStore {
         const endUnchanged = Math.abs(nextEnd - persistent.end) <= 0.001;
         const endAdjustedByApp =
           !endUnchanged &&
-          appCueEnds
-            .get(persistent.id)
-            .some(end => Math.abs(nextEnd - end) <= 0.001);
+          nextEnd > persistent.start &&
+          Math.abs(nextEnd - appCueEnds.get(persistent.id)) <= 0.001;
         if (
           !next ||
           !(Math.abs(Number(next.start) - persistent.start) <= 0.001) ||

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  acceptTranslatedSelection,
+  appliedSubtitleSelection,
   assertSelectedSubtitleRevisionUnchanged,
   setAppliedSubtitleSelection,
   subtitleSelectionFingerprint,
@@ -80,5 +82,29 @@ test('UI and legacy MCP render cannot bypass the selected job revision after edi
       }),
     'an explicitly opened local document is independent'
   );
+  setAppliedSubtitleSelection(null);
+});
+
+test("the app's own translation becomes the job's version, but a newer selection is left alone", () => {
+  const cue = { id: 'a', index: 1, start: 0, end: 2, original: 'Source' };
+  const translated = { ...cue, end: 3, translation: '번역' };
+  const selection = {
+    jobId: 'job',
+    revisionId: 'revision',
+    documentGeneration: 1,
+    fingerprint: subtitleSelectionFingerprint([cue]),
+  };
+  setAppliedSubtitleSelection(selection);
+  acceptTranslatedSelection(selection, [translated]);
+  assert.deepEqual(appliedSubtitleSelection, {
+    ...selection,
+    fingerprint: subtitleSelectionFingerprint([translated]),
+  });
+
+  const newer = { ...selection, jobId: 'another job' };
+  setAppliedSubtitleSelection(newer);
+  acceptTranslatedSelection(selection, [translated]);
+  acceptTranslatedSelection(null, [translated]);
+  assert.equal(appliedSubtitleSelection, newer);
   setAppliedSubtitleSelection(null);
 });

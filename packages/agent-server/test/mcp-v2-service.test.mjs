@@ -1384,6 +1384,47 @@ test('every later paid stage revalidates provider route before calling the app',
   );
 });
 
+test('cues that start together stop a Stage5 translation before it is paid for', async t => {
+  const { service, store, app } = await setup(t, 'production');
+  const transcriptPath = path.join(store.root, 'start-clash.srt');
+  await fs.writeFile(
+    transcriptPath,
+    '1\n00:00:00,000 --> 00:00:30,000\nFirst.\n\n2\n00:00:30,000 --> 00:01:00,000\nSecond.\n'
+  );
+  const plan = data(
+    await service.execute('plan_job', {
+      source: { transcript_path: transcriptPath },
+      translation_provider: 'stage5',
+      target_language: 'Korean',
+    })
+  );
+  // Caption tracks skip the planner's overlap check, so clash the session.
+  const readSession = store.getTranslationSession.bind(store);
+  store.getTranslationSession = jobId => {
+    const session = readSession(jobId);
+    session?.segments.forEach(segment =>
+      Object.assign(segment, { start: 0, start_ms: 0 })
+    );
+    return session;
+  };
+  const created = data(
+    await service.execute('create_job', {
+      plan_hash: plan.plan_hash,
+      idempotency_key: 'start-clash',
+      credit_authorization: {
+        confirm: 'AUTHORIZE_STAGE5_CREDITS',
+        max_stage5_credits: plan.credit_usage.total_stage5_credits,
+      },
+    })
+  );
+  assert.equal(created.job.status, 'failed');
+  assert.equal(created.job.error.code, 'SUBTITLE_START_CLASH');
+  assert.equal(
+    app.calls.filter(call => call.method === 'startTranslation').length,
+    0
+  );
+});
+
 test('every later paid stage rejects changed quality and pricing assumptions', async t => {
   let contextReads = 0;
   const { service, store, app } = await setup(t, 'production', {
