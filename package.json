@@ -1,7 +1,7 @@
 {
   "name": "translator",
   "private": true,
-  "version": "1.37.1",
+  "version": "1.37.2",
   "type": "module",
   "description": "Open-source desktop video discovery, subtitle translation, editing, dubbing, and export workstation",
   "author": "Mikey Lee",
@@ -107,7 +107,7 @@
     "@emotion/css": "^11.13.5",
     "@emotion/react": "^11.14.0",
     "@puppeteer/browsers": "^3.2.0",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "combined-stream": "^1.0.8",
     "dotenv": "^16.5.0",
     "electron-context-menu": "^4.1.0",
