@@ -489,6 +489,33 @@ function assertProfileShape(profile) {
   }
 }
 
+const APP_MIN_CUE_DISPLAY_SECONDS = 3;
+
+/**
+ * End times the app itself may give each cue when it finishes a translation.
+ * Its final pass (normalizeSubtitleSegments in the main process) never moves a
+ * start, but joins a cue to the next one's start or shows it for three seconds.
+ * Any other timing is an outside edit.
+ */
+function appAdjustedCueEnds(segments) {
+  const ordered = [...segments].sort((a, b) => a.start - b.start);
+  return new Map(
+    ordered.map((segment, index) => {
+      const nextStart = ordered[index + 1]?.start;
+      if (nextStart === undefined || nextStart <= segment.start) {
+        return [segment.id, []];
+      }
+      const minimumEnd = segment.start + APP_MIN_CUE_DISPLAY_SECONDS;
+      return [
+        segment.id,
+        minimumEnd > segment.end && minimumEnd <= nextStart
+          ? [nextStart, minimumEnd]
+          : [nextStart],
+      ];
+    })
+  );
+}
+
 export class IdempotencyConflictError extends Error {
   constructor(message) {
     super(message);
@@ -2215,12 +2242,20 @@ export class PersistentJobStore {
           'App subtitle cues no longer match the persistent translation session.'
         );
       }
+      const appCueEnds = appAdjustedCueEnds(session.segments);
       for (const persistent of session.segments) {
         const next = incoming.get(persistent.id);
+        const nextEnd = Number(next?.end);
+        const endUnchanged = Math.abs(nextEnd - persistent.end) <= 0.001;
+        const endAdjustedByApp =
+          !endUnchanged &&
+          appCueEnds
+            .get(persistent.id)
+            .some(end => Math.abs(nextEnd - end) <= 0.001);
         if (
           !next ||
-          Math.abs(Number(next.start) - persistent.start) > 0.001 ||
-          Math.abs(Number(next.end) - persistent.end) > 0.001 ||
+          !(Math.abs(Number(next.start) - persistent.start) <= 0.001) ||
+          !(endUnchanged || endAdjustedByApp) ||
           String(next.source ?? next.original ?? '').trim() !==
             persistent.source
         ) {
@@ -2233,6 +2268,10 @@ export class PersistentJobStore {
           throw new TypeError(
             `Translation exceeds ${MAX_TRANSLATION_SEGMENT_TEXT_CHARACTERS} characters: ${persistent.id}`
           );
+        }
+        if (endAdjustedByApp) {
+          persistent.end = nextEnd;
+          persistent.end_ms = Math.round(nextEnd * 1000);
         }
         if (persistent.translation && persistent.translation !== translation) {
           persistent.revision_count =
