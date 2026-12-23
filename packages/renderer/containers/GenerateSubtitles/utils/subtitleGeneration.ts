@@ -144,6 +144,8 @@ export async function executeSrtTranslation({
   /** The lines were already in the target language; nothing was sent. */
   skipped?: boolean;
   review?: TranslationReviewOutcome;
+  /** The cues exactly as this run loaded them into the editor. */
+  loadedSegments?: SrtSegment[];
 }> {
   // Atomically check and start translation (prevents race condition)
   const started = useTaskStore
@@ -270,6 +272,8 @@ export async function executeSrtTranslation({
           undefined,
           documentMeta
         );
+      const loaded = useSubStore.getState();
+      const loadedSegments = loaded.order.map(id => loaded.segments[id]);
       useUrlStore.getState().clearError();
       useTaskStore.getState().setTranslation({
         stage: translationCompletionStage(res),
@@ -281,6 +285,7 @@ export async function executeSrtTranslation({
         success: true,
         subtitles: res.translatedSubtitles,
         review: res.review,
+        loadedSegments,
       };
     }
 

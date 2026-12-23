@@ -717,8 +717,7 @@ async function assertPlannedOutputIsolation(plan, additionalInputPaths = []) {
 function assertDistinctCueStarts(segments) {
   const ordered = [...segments].sort((a, b) => a.start - b.start);
   const clash = ordered.find(
-    (segment, index) =>
-      index > 0 && segment.start_ms === ordered[index - 1].start_ms
+    (segment, index) => index > 0 && segment.start === ordered[index - 1].start
   );
   if (!clash) return;
   const error = new Error(
@@ -4625,12 +4624,13 @@ export class McpV2Service {
         return 'waiting';
       }
       if (stage.id === 'translation_app') {
-        await this.applySessionToApp(job, plan, stage);
         // The app merges cues that start together, so its result could never
         // match this job. Stop before the translation is paid for.
+        await this.ensureTranslationSession(job, plan, stage);
         assertDistinctCueStarts(
-          this.store.getTranslationSession(job.job_id).segments
+          this.store.getTranslationSession(job.job_id)?.segments || []
         );
+        await this.applySessionToApp(job, plan, stage);
         if (!this.isStageStartAllowed(job.job_id, stage)) {
           this.settleSuppressedStageStart(job.job_id, stage);
           return 'blocked';

@@ -23,15 +23,31 @@ export function subtitleSelectionFingerprint(segments: SrtSegment[]): string {
   );
 }
 
+/** The mounted job selection, if the editor still holds exactly its cues. */
+export function unchangedSubtitleSelection(document: {
+  documentGeneration: number;
+  order: string[];
+  segments: Record<string, SrtSegment>;
+}): Selection | null {
+  return appliedSubtitleSelection?.documentGeneration ===
+    document.documentGeneration &&
+    subtitleSelectionFingerprint(
+      document.order.map(id => document.segments[id])
+    ) === appliedSubtitleSelection.fingerprint
+    ? appliedSubtitleSelection
+    : null;
+}
+
 /**
- * The app's own translation of a job's subtitles is not an outside edit, so
- * the job's next stage may replace it. Later edits are still protected.
+ * The app's own translation of a job's unedited subtitles is not an outside
+ * edit, so the job's next stage may replace it. Pass the cues exactly as the
+ * translation loaded them, so edits made since then stay protected.
  */
 export function acceptTranslatedSelection(
   selection: Selection | null,
-  segments: SrtSegment[]
+  segments: SrtSegment[] | undefined
 ): void {
-  if (!selection || appliedSubtitleSelection !== selection) return;
+  if (!selection || !segments || appliedSubtitleSelection !== selection) return;
   appliedSubtitleSelection = {
     ...selection,
     fingerprint: subtitleSelectionFingerprint(segments),

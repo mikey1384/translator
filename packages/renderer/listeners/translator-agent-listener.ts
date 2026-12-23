@@ -4,6 +4,7 @@ import {
   appliedSubtitleSelection,
   setAppliedSubtitleSelection,
   subtitleSelectionFingerprint,
+  unchangedSubtitleSelection,
 } from '../utils/subtitle-revision-selection';
 import { currentVideoCost } from '../utils/freePreviewRun';
 import {
@@ -2266,11 +2267,7 @@ async function runAgentTranslation(
   };
   useUIStore.getState().setTargetLanguage(language);
   const operationId = `${agentOperationId}-translate`;
-  const jobSelection =
-    appliedSubtitleSelection?.documentGeneration ===
-    subtitles.documentGeneration
-      ? appliedSubtitleSelection
-      : null;
+  const jobSelection = unchangedSubtitleSelection(subtitles);
   const result = await executeSrtTranslation({
     segments,
     targetLanguage: language,
@@ -2285,10 +2282,7 @@ async function runAgentTranslation(
     );
   }
   const translated = useSubStore.getState();
-  acceptTranslatedSelection(
-    jobSelection,
-    translated.order.map(id => translated.segments[id])
-  );
+  acceptTranslatedSelection(jobSelection, result.loadedSegments);
   return {
     operationId,
     targetLanguage: language,

@@ -6,6 +6,7 @@ import {
   assertSelectedSubtitleRevisionUnchanged,
   setAppliedSubtitleSelection,
   subtitleSelectionFingerprint,
+  unchangedSubtitleSelection,
 } from './subtitle-revision-selection';
 import { useSubStore } from '../state/subtitle-store';
 
@@ -94,7 +95,21 @@ test("the app's own translation becomes the job's version, but a newer selection
     documentGeneration: 1,
     fingerprint: subtitleSelectionFingerprint([cue]),
   };
+  const document = (segment: typeof cue, documentGeneration = 1) => ({
+    documentGeneration,
+    order: ['a'],
+    segments: { a: segment },
+  });
   setAppliedSubtitleSelection(selection);
+  assert.equal(unchangedSubtitleSelection(document(cue)), selection);
+  assert.equal(unchangedSubtitleSelection(document(cue, 2)), null);
+  assert.equal(
+    unchangedSubtitleSelection(document({ ...cue, original: 'My edit' })),
+    null,
+    "a person's edits are never taken as the app's translation"
+  );
+  acceptTranslatedSelection(selection, undefined);
+  assert.equal(appliedSubtitleSelection, selection);
   acceptTranslatedSelection(selection, [translated]);
   assert.deepEqual(appliedSubtitleSelection, {
     ...selection,
