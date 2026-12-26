@@ -70,9 +70,10 @@ export const REGION_LOCKED_RE =
 // Posts only signed-in viewers can open. yt-dlp's wording per site:
 // Reddit "Account authentication is required", Instagram "sent an empty media
 // response … without being logged-in" and "rate-limit reached or login
-// required", generic "This video requires login" / "you need to log in".
+// required", Vimeo "The web client only works when logged-in" (public videos
+// too), generic "This video requires login" / "you need to log in".
 export const SIGN_IN_WALL_RE =
-  /\b(?:account\s+)?authentication\s+is\s+required|requires?\s+(?:an?\s+)?(?:account|authentication|login|log[- ]in|sign[- ]in|signing in)\b|\blogin\s+required\b|\bempty media response\b|\bneed(?:s)?\s+to\s+(?:log|sign)\s*in\b|\bonly available (?:to|for) (?:logged[- ]in|registered|signed[- ]in) users\b/i;
+  /\b(?:account\s+)?authentication\s+is\s+required|requires?\s+(?:an?\s+)?(?:account|authentication|login|log[- ]in|sign[- ]in|signing in)\b|\blogin\s+required\b|\bempty media response\b|\bneed(?:s)?\s+to\s+(?:log|sign)\s*in\b|\bonly works when logged[- ]in\b|\bonly available (?:to|for) (?:logged[- ]in|registered|signed[- ]in) users\b/i;
 
 export function isAudienceRestrictedError(error: unknown): boolean {
   return /this content (?:isn['’]t|is not) available to everyone|can(?:not|['’]t) be seen by certain audiences|restricted to certain audiences/i.test(

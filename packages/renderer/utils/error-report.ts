@@ -442,6 +442,12 @@ export function buildErrorReportBundle(args: {
         mainContextError: mainContextError || null,
       })
     ),
+    buildSection(
+      'Last Download Failure',
+      mainContext?.lastDownloadFailure
+        ? toPrettyJson(mainContext.lastDownloadFailure)
+        : null
+    ),
     buildSection('Operation Snapshot', toPrettyJson(operationSnapshot)),
     buildSection(
       'Recent Exceptions',

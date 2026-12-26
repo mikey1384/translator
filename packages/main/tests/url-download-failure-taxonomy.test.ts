@@ -295,3 +295,14 @@ test('YouTube sign-in walls keep the Connect advice, and bot checks stay human c
     'human_verification'
   );
 });
+
+test("Vimeo's logged-in-only client error is a sign-in wall, not generic", () => {
+  const rawErrorMessage =
+    'ERROR: [vimeo] 76979871: The web client only works when logged-in. Use --cookies, --cookies-from-browser, --username and --password, --netrc-cmd, or --netrc (vimeo) to provide account credentials.';
+
+  assert.equal(
+    mapDownloadError({ rawErrorMessage, url: 'https://vimeo.com/76979871' })
+      .code,
+    'sign_in_required'
+  );
+});

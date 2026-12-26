@@ -16,6 +16,7 @@ import {
   type UrlDownloadErrorCode,
 } from '../../shared/constants/index.js';
 import { urlDownloadErrorMessage } from '../services/url-processor/error-map.js';
+import { recordDownloadFailure } from '../services/url-processor/failure-diagnostics.js';
 import type {
   ProcessUrlOptions,
   ProcessUrlResult,
@@ -421,6 +422,9 @@ export async function handleProcessUrl(
     }
 
     // Generic error fallback
+    log.error(
+      `[url-handler] Download failure reason: ${JSON.stringify(recordDownloadFailure(error, url))}`
+    );
     void trackUrlDownloadFunnelEvent('url_download_failed', {
       sourceType,
       failureCategory: classifyUrlDownloadFailure(error),

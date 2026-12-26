@@ -4,6 +4,7 @@ import * as path from 'path';
 import * as os from 'os';
 import type { ErrorReportContext } from '@shared-types/app';
 import { RELAY_URL, STAGE5_API_URL } from './endpoints.js';
+import { getLastDownloadFailure } from './url-processor/failure-diagnostics.js';
 
 const MAX_MAIN_LOG_TAIL_BYTES = 32 * 1024;
 const MAX_MAIN_LOG_TAIL_LINES = 180;
@@ -107,5 +108,6 @@ export async function getErrorReportContext(): Promise<ErrorReportContext> {
       relayUrl: RELAY_URL,
     },
     mainLog,
+    lastDownloadFailure: getLastDownloadFailure(),
   };
 }

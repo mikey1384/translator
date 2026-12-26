@@ -131,6 +131,17 @@ declare module '@shared-types/app' {
     isAppleSilicon?: boolean;
   }
 
+  /** Why the latest download failed, with identifying details removed. */
+  export interface DownloadFailureDiagnostic {
+    at: string;
+    /** Host name only, never the full link. */
+    site: string | null;
+    reason: string | null;
+    exitCode: number | null;
+    systemCode: string | null;
+    timedOut: boolean;
+  }
+
   export interface ErrorReportContext {
     generatedAt: string;
     app: {
@@ -154,6 +165,7 @@ declare module '@shared-types/app' {
       error?: string;
       lineCount: number;
     };
+    lastDownloadFailure?: DownloadFailureDiagnostic | null;
   }
 
   // =========================================
